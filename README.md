@@ -4,9 +4,9 @@
 
 Investigate a stale USD/JPY observation, trace AUD 12.8m of affected exposure and decide whether to approve a simulated recovery. Five independent checks determine whether the report can go out.
 
-[![Murex FDE Workbench film. USD/JPY accounts for 93% of the FX move.](public/media/fx-recovery.png)](https://github.com/TheKhozaChain/Murex_FDE/raw/refs/heads/main/public/media/fx-recovery.mp4)
+https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
-**[Watch or download the 24-second film](https://github.com/TheKhozaChain/Murex_FDE/raw/refs/heads/main/public/media/fx-recovery.mp4)** · [Public simulation](https://murex-fde-workbench.thekhoza.chatgpt.site) · [Run locally](#run-locally) · [Architecture and controls](docs/solution-overview.md)
+**[Download the 24-second MP4](https://github.com/TheKhozaChain/Murex_FDE/raw/refs/heads/main/public/media/fx-recovery.mp4)** · [Public simulation](https://murex-fde-workbench.thekhoza.chatgpt.site) · [Run locally](#run-locally) · [Architecture and controls](docs/solution-overview.md)
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
