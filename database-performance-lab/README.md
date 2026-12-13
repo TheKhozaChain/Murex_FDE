@@ -45,3 +45,15 @@ psql -X -v ON_ERROR_STOP=1 -f diagnostics/inventory.sql
 ```
 
 Validation should return two rows with both flags true. After rollback neither lab index should appear in the inventory.
+
+## Refresh the workbench snapshot
+
+The SQL performance view reads a checked-in summary. It makes no database connection. From the repository root, regenerate the summary after updating the three evidence CSVs or the timing table.
+
+```sh
+python3 database-performance-lab/scripts/snapshot.py > data/lab-snapshot.json.tmp &&
+  mv data/lab-snapshot.json.tmp data/lab-snapshot.json
+npm run test:core
+```
+
+The generator checks group keys and compares all seven fields with decimal arithmetic. A mismatch between reports stops generation. Differences against the independent totals remain visible in the view. The test suite rebuilds the snapshot in memory and checks it against the committed JSON.

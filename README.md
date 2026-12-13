@@ -1,20 +1,26 @@
 # Murex FDE Workbench
 
-**Controlled AI-assisted investigation for capital-markets production support**
+**The risk batch passed. FX delta rose 18.4%. Would you release the report?**
 
-An APAC risk report shows an **18.4% FX movement**. The overnight batch is green, yet its USD/JPY observation is stale. Deterministic calculations identify **AUD 12.8m** in affected exposure, and report distribution remains held.
+Investigate a stale USD/JPY observation, trace AUD 12.8m of affected exposure and decide whether to approve a simulated recovery. Five independent checks determine whether the report can go out.
 
-Murex FDE Workbench demonstrates how a support team could turn that fragmented exception into an evidence-backed case: establish facts, prepare a cited recommendation, apply policy, obtain accountable approval, run only a named simulated action and validate the outcome independently.
+[![Murex FDE Workbench film. USD/JPY accounts for 93% of the FX move.](public/media/fx-recovery.png)](https://github.com/TheKhozaChain/Murex_FDE/raw/refs/heads/main/public/media/fx-recovery.mp4)
 
-> **Portfolio reference implementation:** All data, institutions, users, documents and actions are fictional or synthetic. The current provider is deterministic. There is no real bank deployment or production Murex connectivity. Enterprise diagrams describe illustrative future architecture.
+**[Watch or download the 24-second film](https://github.com/TheKhozaChain/Murex_FDE/raw/refs/heads/main/public/media/fx-recovery.mp4)** · [Public simulation](https://murex-fde-workbench.thekhoza.chatgpt.site) · [Run locally](#run-locally) · [Architecture and controls](docs/solution-overview.md)
 
-## See the product story
+> All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
-**[Read the visual solution overview](docs/solution-overview.md)** for the two-minute enterprise story, authority model, three outcomes, governance gates and deployment journey.
+## Try the workflow
 
-**[Open the public portfolio simulation](https://murex-fde-workbench.thekhoza.chatgpt.site)** and select `HVB-2847`, or [run the demo locally](#run-locally).
+1. Open **HVB-2847** and choose **Start investigation**. Select the timestamp finding to inspect the exact evidence. The observation predates the freshness cutoff by 47 hours.
+2. Read the recommendation, review its scope and approve or reject it. Approval and execution are separate steps. After execution, inspect the before-and-after controls and **Download handover** for the decision, evidence and audit timeline.
+3. Compare the other outcomes in the **Incident queue**. Filter by area or severity, then export the visible cases. The two previews are read-only.
 
-![Flagship APAC FX scenario in six frames](docs/diagrams/presentation/rendered/flagship-six-frame.svg)
+## Explore the PostgreSQL lab
+
+In **SQL performance lab**, select any of four recorded strategies. Adding two indexes to the original query cut the recorded runtime from 86,901.912 ms to 57.427 ms. Each timing comes from one historical run on synthetic data. Use [the reproduction guide](database-performance-lab/README.md) to benchmark on your own hardware.
+
+The legacy and rewritten reports agree on **504 of 504** grouped comparisons. Select **Only differences** to see where independent grand totals differ. MTM is AUD 0.04 higher and unrealised P&L is AUD 0.01 higher when summing rounded groups. Both exceed a zero-cent tolerance. [Inspect the measurements](database-performance-lab/evidence/measurements.md).
 
 ## What the workbench does
 
@@ -60,7 +66,7 @@ The reference implementation includes:
 - post-action evidence and deterministic resolution;
 - persisted audit events and safe traces;
 - three executable golden cases with 17 scored fields each—five remediation fields are non-applicable passes outside `HVB-2847`; and
-- 48 TypeScript tests, a production build and two rendered-output tests.
+- a test suite covering workflow behaviour, rendered views, evidence consistency and the production build.
 
 Meaningful negative tests reject fabricated citations, unnecessary remediation, historical evidence presented as current proof, missing or stale approval, disallowed or duplicate action and failed validation.
 
@@ -68,7 +74,7 @@ This evidence supports the checked-in synthetic workflow. It does not establish 
 
 ## Run locally
 
-Requirements: Node.js 22.13 or later and npm.
+Use Node.js 22.13 or later and npm. The snapshot verification test also uses Python 3 with the standard library.
 
 ```bash
 npm install
@@ -91,6 +97,8 @@ npm test
 npm run eval
 ```
 
+For an offline check without a preview server, run `npm run test:core`. The full `npm test` also builds the app and starts a local preview for the HTTP checks.
+
 Run one golden case with `npm run eval -- --case HVB-2847`, `HVB-2829` or `HVB-2822`.
 
 ## Documentation
@@ -110,7 +118,9 @@ Run one golden case with `npm run eval -- --case HVB-2847`, `HVB-2829` or `HVB-2
 
 ```text
 app/                     User interface and validated API routes
-data/                    Fictional incidents, guidance and golden cases
+data/                    Scenarios, lab snapshot, guidance and golden cases
+database-performance-lab/ PostgreSQL queries, migrations and recorded evidence
+public/media/            Short illustrated case film and poster
 src/deterministic/       Reproducible fact collection
 src/investigation/       Workflow orchestration and validation
 src/policy/              Safety and approval rules

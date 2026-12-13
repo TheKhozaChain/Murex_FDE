@@ -1,0 +1,69 @@
+{
+  "strategies": [
+    {
+      "sql": "Legacy",
+      "indexed": false,
+      "ms": 86901.912
+    },
+    {
+      "sql": "Legacy",
+      "indexed": true,
+      "ms": 57.427
+    },
+    {
+      "sql": "Rewritten",
+      "indexed": false,
+      "ms": 219.824
+    },
+    {
+      "sql": "Rewritten",
+      "indexed": true,
+      "ms": 117.719
+    }
+  ],
+  "groups": 72,
+  "metrics": [
+    {
+      "field": "trade_count",
+      "grouped": "5872",
+      "independent": "5872",
+      "delta": "0"
+    },
+    {
+      "field": "total_leg_count",
+      "grouped": "8800",
+      "independent": "8800",
+      "delta": "0"
+    },
+    {
+      "field": "total_notional",
+      "grouped": "73628788270.24",
+      "independent": "73628788270.24",
+      "delta": "0.00"
+    },
+    {
+      "field": "total_mtm_aud",
+      "grouped": "-9058608.52",
+      "independent": "-9058608.56",
+      "delta": "0.04"
+    },
+    {
+      "field": "total_realized_pnl_aud",
+      "grouped": "5584090.32",
+      "independent": "5584090.32",
+      "delta": "0.00"
+    },
+    {
+      "field": "total_unrealized_pnl_aud",
+      "grouped": "-4179200.82",
+      "independent": "-4179200.83",
+      "delta": "0.01"
+    },
+    {
+      "field": "total_dv01",
+      "grouped": "-45979.58",
+      "independent": "-45979.58",
+      "delta": "0.00"
+    }
+  ]
+}
