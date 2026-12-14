@@ -16,6 +16,14 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 2. Read the recommendation, review its scope and approve or reject it. Approval and execution are separate steps. After execution, inspect the before-and-after controls and **Download handover** for the decision, evidence and audit timeline.
 3. Compare the other outcomes in the **Incident queue**. Filter by area or severity, then export the visible cases. The two previews are read-only.
 
+## Compare PostgreSQL plans
+
+[Open the SQL plan analyser](https://murex-fde-workbench.thekhoza.chatgpt.site/#plans) and select **Repeated sequential scan** in the baseline. Switch to **Candidate tree** to see what changed after indexing. Expand **Reconciliation and raw timings** for SQL, rollback instructions and every sample.
+
+On 20,000 synthetic trades, median execution time over three runs fell from **23,123.389 ms to 24.126 ms** with two indexes. The rewrite alone took 39.129 ms and the rewrite with indexes took 29.196 ms. All four strategies returned identical results across 72 groups and seven metrics. Two independent rounding differences remain. These [PostgreSQL 14 measurements](data/postgres-benchmark.json) are separate from the historical lab below.
+
+**Use my plans** accepts one or two JSON plans in the browser. It shows measured times separately from estimates and cannot verify the underlying query results. Exported reviews omit SQL, relation names and filter text. **Review with local AI** optionally asks an already installed Chrome language model to prioritise a rule finding using codes and metrics. The explanation is a hypothesis. The model cannot execute SQL or change measurements. All analysis works without it.
+
 ## Explore the PostgreSQL lab
 
 In **SQL performance lab**, select any of four recorded strategies. Adding two indexes to the original query cut the recorded runtime from 86,901.912 ms to 57.427 ms. Each timing comes from one historical run on synthetic data. Use [the reproduction guide](database-performance-lab/README.md) to benchmark on your own hardware.

@@ -7,17 +7,19 @@ import { CaseFilm } from "./components/CaseFilm";
 import { projectedValue } from "../src/evaluation/value-model";
 import { caseState } from "../src/investigation/case-summary";
 import { downloadText } from "./components/CaseOverview";
+import { PlanInspector } from "./components/PlanInspector";
 import { PerformanceLab } from "./components/PerformanceLab";
 import { ExecutableEvaluation } from "./components/ExecutableEvaluation";
 import { ExecutableInvestigation } from "./components/ExecutableInvestigation";
 import { ExecutableObservability } from "./components/ExecutableObservability";
 
-type View = "lab" | "investigate" | "queue" | "discover" | "diagnose" | "evaluate" | "observe" | "govern" | "value" | "report" | "architecture" | "demo";
+type View = "plans" | "lab" | "investigate" | "queue" | "discover" | "diagnose" | "evaluate" | "observe" | "govern" | "value" | "report" | "architecture" | "demo";
 
 
 const nav: { label: string; view: View; kicker: string }[] = [
   { label: "Investigation workspace", view: "investigate", kicker: "Deploy" },
   { label: "Incident queue", view: "queue", kicker: "Deploy" },
+  { label: "SQL plan analyser", view: "plans", kicker: "Deploy" },
   { label: "SQL performance lab", view: "lab", kicker: "Deploy" },
   { label: "Workflow & interviews", view: "discover", kicker: "Discover" },
   { label: "Opportunity matrix", view: "diagnose", kicker: "Diagnose" },
@@ -187,16 +189,29 @@ function Demo({ launch }: { launch: (i: Incident) => void }) {
 
 export default function Home() {
   const [view, setView] = useState<View>("investigate"); const [incident, setIncident] = useState(incidents[0]);
+  useEffect(() => {
+    function syncView() {
+      const hash = window.location.hash.slice(1);
+      const target = nav.find(item => item.view === hash);
+      if (target) setView(target.view);
+      else if (!hash) setView("investigate");
+    }
+    syncView();
+    window.addEventListener("hashchange", syncView);
+    return () => window.removeEventListener("hashchange", syncView);
+  }, []);
   const grouped = useMemo(() => nav.reduce<Record<string, typeof nav>>((a,n) => ((a[n.kicker] ||= []).push(n), a), {}), []);
-  const open = (i: Incident) => { setIncident(i); setView("investigate"); window.scrollTo(0, 0); };
+  const open = (i: Incident) => { setIncident(i); navigate("investigate"); };
   function navigate(next: View) {
+    window.location.hash = next;
     setView(next);
     window.scrollTo(0, 0);
   }
   return <div className="app-shell"><aside className="sidebar"><div className="brand"><div>HV</div><span><strong>Murex FDE</strong><small>WORKBENCH</small></span></div><div className="bank"><span>FICTIONAL CLIENT</span><strong>HarbourView Bank</strong><small>Capital Markets · Sydney</small></div><select aria-label="Navigate workbench" className="mobile-nav" value={view} onChange={e => navigate(e.target.value as View)}>
     {nav.map(n => <option key={n.view} value={n.view}>{n.label}</option>)}
-  </select><nav>{Object.entries(grouped).map(([group,items]) => <div key={group}><span>{group}</span>{items.map(n => <button key={n.view} className={view === n.view ? "active" : ""} aria-current={view === n.view ? "page" : undefined} onClick={() => navigate(n.view)}><i>{({lab:"▥",investigate:"⌁",queue:"≡",discover:"⌘",diagnose:"◫",evaluate:"✓",observe:"⌁",govern:"◇",value:"↗",report:"▤",architecture:"⌗",demo:"▷"} as Record<View,string>)[n.view]}</i>{n.label}</button>)}</div>)}</nav><div className="sidebar-foot"><span>DEMO ENVIRONMENT</span><div><i></i> Mock model · Local data</div><small>No production connectivity</small></div></aside><main><div className="topbar"><div className="breadcrumb"><span>HarbourView Bank</span><b>/</b><strong>{nav.find(n => n.view === view)?.label}</strong></div><div className="top-actions"><CaseFilm /><a className="source-link" href="https://github.com/TheKhozaChain/Murex_FDE" target="_blank" rel="noreferrer">View source ↗</a><button className="tour-link" onClick={() => navigate("demo")}>Guided tour →</button><div className="user">SL</div></div></div><div className="page">
+  </select><nav>{Object.entries(grouped).map(([group,items]) => <div key={group}><span>{group}</span>{items.map(n => <button key={n.view} className={view === n.view ? "active" : ""} aria-current={view === n.view ? "page" : undefined} onClick={() => navigate(n.view)}><i>{({plans:"⌕",lab:"▥",investigate:"⌁",queue:"≡",discover:"⌘",diagnose:"◫",evaluate:"✓",observe:"⌁",govern:"◇",value:"↗",report:"▤",architecture:"⌗",demo:"▷"} as Record<View,string>)[n.view]}</i>{n.label}</button>)}</div>)}</nav><div className="sidebar-foot"><span>DEMO ENVIRONMENT</span><div><i></i> Mock incident AI · Local data</div><small>No production connectivity</small></div></aside><main><div className="topbar"><div className="breadcrumb"><span>HarbourView Bank</span><b>/</b><strong>{nav.find(n => n.view === view)?.label}</strong></div><div className="top-actions"><CaseFilm /><a className="source-link" href="https://github.com/TheKhozaChain/Murex_FDE" target="_blank" rel="noreferrer">View source ↗</a><button className="tour-link" onClick={() => navigate("demo")}>Guided tour →</button><div className="user">SL</div></div></div><div className="page">
     {view === "investigate" && (executableIds.has(incident.id) ? <ExecutableInvestigation key={incident.id} incident={incident} selectIncident={setIncident} /> : <Preview incident={incident} open={open} />)}
+    {view === "plans" && <PlanInspector />}
     {view === "lab" && <PerformanceLab />}
     {view === "queue" && <Queue open={open} />}{view === "discover" && <Discover />}{view === "diagnose" && <Diagnose />}{view === "evaluate" && <ExecutableEvaluation />}{view === "observe" && <ExecutableObservability />}{view === "govern" && <Govern />}{view === "value" && <Value />}{view === "report" && <Report />}{view === "architecture" && <Architecture />}{view === "demo" && <Demo launch={open} />}
   </div><footer><span>Independent educational simulation · All data and workflows are fictional</span><span>Murex is a trademark of its respective owner · Not affiliated with or endorsed by Murex</span></footer></main></div>;

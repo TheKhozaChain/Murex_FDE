@@ -2,6 +2,21 @@
 
 A standalone PostgreSQL lab for an end-of-day book exposure and P&L report. A fixed random seed generates counterparties, books, trades, legs and valuations. The schema, data and trading scenario are synthetic.
 
+## Automated comparison
+
+From this directory, use a local PostgreSQL server on 127.0.0.1 with a role that can connect to the postgres database and create databases. The runner uses the local PostgreSQL port and user settings. It creates a uniquely named database from template0 and drops that database in a cleanup step.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install psycopg2-binary
+.venv/bin/python scripts/measure.py
+.venv/bin/python scripts/measure.py --scale small --repeats 3 --out outputs/full.json
+```
+
+The default smoke run seeds 2,000 trades. The small run seeds 20,000. Each strategy gets a warm-up report, followed by 3 to 10 measured executions. Query order alternates within each index configuration. The runner checks unique group keys and exact decimal equality across all four reports. It records the first plan, every timing, the median and independent total differences. Add `--strict-totals` to exit unsuccessfully after saving evidence if any independent total differs.
+
+The [published example](../data/postgres-benchmark.json) used PostgreSQL 14.18. The strict check fails on this fixture because summing rounded groups adds AUD 0.04 to MTM and AUD 0.01 to unrealised P&L. From the repository root, `npm run test:core` verifies the saved measurements, expected scan findings and model response checks without requiring a database.
+
 ## Run on a disposable database
 
 Use PostgreSQL 16+, psql, Bash, Python 3 and psycopg2. Run these commands from this directory. Schema setup drops tables and seeding truncates them. Start with a new database reserved for this lab.

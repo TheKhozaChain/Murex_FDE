@@ -17,6 +17,7 @@ from datetime import date, timedelta
 import psycopg2
 
 SCALES = {
+    "smoke": 2_000,
     "small": 20_000,
     "medium": 250_000,
     "large": 500_000,
