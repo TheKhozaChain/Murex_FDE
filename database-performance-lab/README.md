@@ -2,6 +2,30 @@
 
 A standalone PostgreSQL lab for an end-of-day book exposure and P&L report. A fixed random seed generates counterparties, books, trades, legs and valuations. The schema, data and trading scenario are synthetic.
 
+## SQL engineer
+
+Use Node 22.13+, Python 3 and a local PostgreSQL server at 127.0.0.1. The local role needs permission to connect to postgres and create disposable databases. From the **repository root**, run the following commands.
+
+```sh
+npm ci
+python3 -m venv database-performance-lab/.venv
+export PYTHON=database-performance-lab/.venv/bin/python
+"$PYTHON" -m pip install psycopg2-binary
+npm run engineer -- --full --aud
+```
+
+For the complete portfolio, run `npm run engineer -- --full`. Omit `--full` for a 2,000-trade smoke run. Each successful measurement replaces `database-performance-lab/outputs/investigation.json` and the generated `review.json`. Save a copy between runs. The command exits 2 for a review hold and 0 when awaiting a decision. A measurement error stops the process before a new recommendation is generated.
+
+1. Capture execution plans and identify repeated scans for the fixed EOD report.
+2. Inspect loop counts for correlated leg counts and latest valuation lookups.
+3. Compare the reviewed grouped rewrite, lookup indexes and combined change. The AUD variant adds the same currency predicate to both queries and independent controls.
+4. Benchmark in a new database. Rehearse creation and removal of both indexes transactionally. The concurrent production-style scripts require separate lock testing.
+5. Recompute exact differences from keyed report rows and independent totals. Any nonzero financial difference blocks the affected change.
+6. Read the generated staging recommendation and rollback steps. The default ranks eligible improvements by median time. A faster result alone cannot authorise a release.
+7. Import `investigation.json` under **Run a fresh benchmark or import evidence** in [SQL engineer](https://murex-fde-workbench.thekhoza.chatgpt.site/#engineer). Optionally ask the installed Chrome model to select a measured experiment. Request human approval, record a reason and export the packet before changing scope or leaving the page.
+
+The browser only simulates review. It sends no notifications and makes no database changes. The SQL fingerprint detects template drift but does not authenticate uploaded evidence. Only use outputs you trust. The runner accepts fixed lab statements and never executes uploaded SQL or model output.
+
 ## Automated comparison
 
 From this directory, use a local PostgreSQL server on 127.0.0.1 with a role that can connect to the postgres database and create databases. The runner uses the local PostgreSQL port and user settings. It creates a uniquely named database from template0 and drops that database in a cleanup step.

@@ -16,6 +16,16 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 2. Read the recommendation, review its scope and approve or reject it. Approval and execution are separate steps. After execution, inspect the before-and-after controls and **Download handover** for the decision, evidence and audit timeline.
 3. Compare the other outcomes in the **Incident queue**. Filter by area or severity, then export the visible cases. The two previews are read-only.
 
+## Investigate a slow end-of-day report
+
+[Open SQL engineer](https://murex-fde-workbench.thekhoza.chatgpt.site/#engineer) · [Run the investigation locally](database-performance-lab/README.md#sql-engineer)
+
+Start with **Full portfolio**. Follow the repeated valuation and leg scans, inspect the grouped SQL rewrite and two proposed indexes, then compare their timings. Even the fastest strategy stays on hold. All 504 grouped comparisons match, but independent controls differ by four cents on MTM and one cent on unrealised P&L.
+
+Switch to **AUD only** to review a separately measured subset with exact controls. Compare the staging and rollback plans, request approval, record a reason and export the decision. Approval applies only to this simulated change. It cannot clear the full portfolio hold.
+
+The site replays two measured runs and accepts fresh local evidence. An optional on-device model can prioritise a measured scan and choose a benchmarked change. The fixed SQL templates, exact decimal checks and approval rules stay independent of model output.
+
 ## Compare PostgreSQL plans
 
 [Open the SQL plan analyser](https://murex-fde-workbench.thekhoza.chatgpt.site/#plans) and select **Repeated sequential scan** in the baseline. Switch to **Candidate tree** to see what changed after indexing. Expand **Reconciliation and raw timings** for SQL, rollback instructions and every sample.

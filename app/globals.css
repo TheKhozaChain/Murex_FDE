@@ -257,3 +257,33 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .pg-list button>span:first-child { padding-left:0!important; }
   .pg .pg-summary,.pg section { padding:.9rem; }
 }
+
+/* SQL engineering review */
+.eng > section { margin:1rem 0; }
+.eng p { margin:.6rem 0; }
+.eng a { color:var(--teal); text-decoration:underline; }
+.eng details { margin:.65rem 0; padding:.8rem 1rem; }
+.eng summary { color:var(--teal-dark); }
+.eng pre { padding:1rem; overflow:auto; max-height:24rem; margin-top:.8rem; font-size:.875rem; color:#dbf9ee; background:#102d31; border-radius:6px; }
+.eng input { max-width:100%; margin:.7rem 0; }
+.eng input::file-selector-button { padding:.55rem; border:1px solid #9fb8b4; border-radius:6px; cursor:pointer; margin-right:.6rem; }
+.eng .eng-scan { padding:.8rem 0 .3rem; border-top:1px solid var(--line); }
+.eng .eng-scan strong { font-family:monospace; color:var(--teal-dark); overflow-wrap:anywhere; }
+.eng-runs { display:grid; gap:.4rem; }
+.eng-runs button { display:flex; align-items:center; justify-content:space-between; gap:.45rem; flex-wrap:wrap; padding:.75rem; border:1px solid var(--line); border-radius:7px; }
+.eng-runs button[aria-pressed=true] { border-color:var(--teal); background:#edf9f5; }
+.eng-runs button:hover:enabled { border-color:var(--teal); }
+.eng-runs progress { flex:1 0 100%; width:100%; height:.5rem; accent-color:var(--teal); }
+.eng-runs button:first-child progress { accent-color:#ac6929; }
+.eng-scroll { overflow:auto; }
+.eng table { width:100%; min-width:565px; border-collapse:collapse; }
+.eng :is(td,th) { font-size:.9rem; padding:.65rem; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line); }
+.eng th:first-child { text-align:left; }
+.eng .eng-warn { background:#fff0d8; color:#803c0b; font-weight:bold; }
+.eng ol { list-style:decimal; padding-left:1.25rem; color:var(--quiet); }
+.eng li { padding:.3rem; }
+.eng .eng-ready { border-left:5px solid var(--teal); }
+.eng .eng-hold { border-left:5px solid #b76218; }
+.eng section > button { margin:.45rem .8rem 0 0; }
+.eng .pg-input textarea { min-height:5rem; font:inherit; }
+.eng :is(.eng-ready,.eng-hold) p { overflow-wrap:anywhere; }

@@ -1,5 +1,6 @@
 """Measure and reconcile fixed SQL on a disposable local PostgreSQL database."""
 import argparse
+import hashlib
 import json
 import statistics
 from decimal import Decimal
@@ -16,7 +17,17 @@ from snapshot import CONTROL_COLS
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def measure(conn, repeats):
+def measure(conn, repeats, scope="portfolio"):
+    def scoped(statement):
+        marker = "AND c.is_active = TRUE"
+        if scope == "aud":
+            if statement.count(marker) != 1:
+                raise ValueError("Unknown report scope")
+            return statement.replace(marker, marker + " AND t.currency = 'AUD'")
+        return statement
+
+    deploy = (ROOT / "migrations/deploy.sql").read_text()
+    rollback = (ROOT / "migrations/rollback.sql").read_text()
     cur = conn.cursor()
     cur.execute("SET LOCAL statement_timeout = '5min'; SET LOCAL search_path = public")
     cur.execute("SHOW server_version_num")
@@ -25,7 +36,9 @@ def measure(conn, repeats):
     trades = cur.fetchone()[0]
     queries = [(ROOT / "sql" / filename).read_text() for filename in
                ("exposure_report.sql", "exposure_report_new.sql")]
-    cur.execute((ROOT / "sql/control_totals.sql").read_text())
+    queries = [scoped(query) for query in queries]
+    controls = scoped((ROOT / "sql/control_totals.sql").read_text())
+    cur.execute(controls)
     if [c.name for c in cur.description] != CONTROL_COLS:
         raise ValueError("Unexpected control schema")
     totals, = cur.fetchall()
@@ -34,7 +47,7 @@ def measure(conn, repeats):
     for indexed in (False, True):
         if indexed:
             # Use the same DDL without CONCURRENTLY so the transaction can roll back.
-            cur.execute((ROOT / "migrations/deploy.sql").read_text().replace("INDEX CONCURRENTLY", "INDEX"))
+            cur.execute(deploy.replace("INDEX CONCURRENTLY", "INDEX"))
         for round_no in range(repeats):
             for i in (range(2) if round_no % 2 == 0 else (1, 0)):
                 key = ("legacy", "rewrite")[i] + ("Indexed" if indexed else "")
@@ -51,7 +64,10 @@ def measure(conn, repeats):
                         baseline = groups
                     if groups != baseline:
                         raise ValueError("Financial variance in " + key)
-                    runs[key] = {"samples": []}
+                    # Retain exact decimal strings so review can independently recompute every check.
+                    runs[key] = {"samples": [], "rows": [
+                        list(group) + [str(v) for v in groups[group]] for group in sorted(groups)
+                    ]}
                 cur.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + statement)
                 plan = cur.fetchone()[0][0]
                 runs[key]["samples"].append(plan["Execution Time"])
@@ -61,13 +77,25 @@ def measure(conn, repeats):
         run["median"] = statistics.median(run["samples"])
     residuals = {field: str(sum(values) - total) for field, values, total in
                  zip(NUM_COLS, zip(*baseline.values()), totals)}
+    # Rehearse the inverse migration on the same disposable data, without concurrent locking.
+    check = "SELECT to_regclass('public.idx_tv_trade_date'), to_regclass('public.idx_tl_trade_id')"
+    cur.execute(check)
+    if not all(cur.fetchone()):
+        raise ValueError("Missing candidate indexes")
+    cur.execute(rollback.replace("INDEX CONCURRENTLY", "INDEX"))
+    cur.execute(check)
+    if any(cur.fetchone()):
+        raise ValueError("Rollback left candidate indexes behind")
     conn.rollback()
-    return dict(postgres=version, trades=trades, groups=len(baseline),
+    fingerprint = hashlib.sha256("\0".join(queries + [controls, deploy, rollback]).encode()).hexdigest()
+    return dict(postgres=version, trades=trades, groups=len(baseline), scope=scope,
+                sqlHash=fingerprint, rollbackVerified=True, totals=[str(v) for v in totals],
                 comparisons=len(baseline)*len(NUM_COLS), residuals=residuals, runs=runs)
 
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--scope", choices=["portfolio", "aud"], default="portfolio")
     parser.add_argument("--scale", default="smoke", choices=["smoke", "small"])
     parser.add_argument("--repeats", default=3, type=int, choices=range(3, 11))
     parser.add_argument("--out", type=Path, default=ROOT / "outputs/benchmark.json")
@@ -87,7 +115,7 @@ def main():
                         setup.execute((ROOT / "sql/01_schema.sql").read_text())
                 subprocess.run([sys.executable, str(ROOT / "scripts/seed_database.py"),
                                 "--host", "127.0.0.1", "--dbname", db, "--scale", args.scale], check=True)
-                result = measure(conn, args.repeats)
+                result = measure(conn, args.repeats, args.scope)
             finally:
                 conn.close()
         finally:
