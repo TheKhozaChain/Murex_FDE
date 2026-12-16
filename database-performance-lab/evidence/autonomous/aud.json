@@ -1,0 +1,157 @@
+{
+  "status": "REVIEW",
+  "stage": "Exact results on two seeds. Review the scoped change.",
+  "engine": "sqlite",
+  "provider": "offline",
+  "model": null,
+  "trades": 20000,
+  "seed": 42,
+  "scope": "all",
+  "date": "2026-11-30",
+  "currency": "AUD",
+  "target_ms": 2000,
+  "min_speedup": 50.0,
+  "original": "SELECT\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector AS counterparty_sector,\n    COUNT(DISTINCT t.trade_id) AS trade_count,\n    SUM(\n            (SELECT COUNT(*) FROM trade_legs l WHERE l.trade_id = t.trade_id)\n    ) AS total_leg_count,\n    SUM(t.notional_amount) AS total_notional,\n    to_cents(SUM(v.mtm_amount * v.fx_rate_to_aud)) AS total_mtm_aud,\n    to_cents(SUM(v.realized_pnl * v.fx_rate_to_aud)) AS total_realized_pnl_aud,\n    to_cents(SUM(v.unrealized_pnl * v.fx_rate_to_aud)) AS total_unrealized_pnl_aud,\n    SUM(v.dv01) AS total_dv01\nFROM trades t\n         JOIN trading_books b\n              ON b.book_id = t.book_id\n         JOIN counterparties c\n              ON c.counterparty_id = t.counterparty_id\n         JOIN trade_valuations v\n              ON v.trade_id = t.trade_id\nWHERE\n    t.trade_date >= '2026-01-01'\n  AND UPPER(t.trade_status) IN ('LIVE', 'AMENDED')\n  AND t.currency = 'AUD'  AND c.is_active = TRUE\n  AND v.valuation_date = (\n    SELECT MAX(v2.valuation_date)\n    FROM trade_valuations v2\n    WHERE v2.trade_id = t.trade_id\n      AND v2.valuation_date <= '2026-11-30'\n)\nGROUP BY\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector\nORDER BY\n    b.book_code,\n    c.sector",
+  "attempts": [
+    {
+      "id": 1,
+      "result": "Performance target missed",
+      "sql": "SELECT\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector AS counterparty_sector,\n    COUNT(DISTINCT t.trade_id) AS trade_count,\n    SUM(\n            (SELECT COUNT(*) FROM trade_legs l WHERE l.trade_id = t.trade_id)\n    ) AS total_leg_count,\n    SUM(t.notional_amount) AS total_notional,\n    to_cents(SUM(v.mtm_amount * v.fx_rate_to_aud)) AS total_mtm_aud,\n    to_cents(SUM(v.realized_pnl * v.fx_rate_to_aud)) AS total_realized_pnl_aud,\n    to_cents(SUM(v.unrealized_pnl * v.fx_rate_to_aud)) AS total_unrealized_pnl_aud,\n    SUM(v.dv01) AS total_dv01\nFROM trades t\n         JOIN trading_books b\n              ON b.book_id = t.book_id\n         JOIN counterparties c\n              ON c.counterparty_id = t.counterparty_id\n         JOIN trade_valuations v\n              ON v.trade_id = t.trade_id\nWHERE\n    t.trade_date >= '2026-01-01'\n  AND UPPER(t.trade_status) IN ('LIVE', 'AMENDED')\n  AND t.currency = 'AUD'  AND c.is_active = TRUE\n  AND v.valuation_date = (\n    SELECT MAX(v2.valuation_date)\n    FROM trade_valuations v2\n    WHERE v2.trade_id = t.trade_id\n      AND v2.valuation_date <= '2026-11-30'\n)\nGROUP BY\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector\nORDER BY\n    b.book_code,\n    c.sector",
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)"
+      ],
+      "rollback": [
+        "DROP INDEX fde_trade_valuations_1_2"
+      ],
+      "reason": "Index observed join/range predicates: [['trade_valuations', 'trade_id', 'valuation_date']]",
+      "plan": [
+        "SEARCH t USING INDEX idx_trades_currency (currency=?)",
+        "SEARCH b USING INTEGER PRIMARY KEY (rowid=?)",
+        "BLOOM FILTER ON c (counterparty_id=?)",
+        "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH v USING INDEX fde_trade_valuations_1_2 (trade_id=? AND valuation_date=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH v2 USING COVERING INDEX fde_trade_valuations_1_2 (trade_id=? AND valuation_date<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SCAN l",
+        "USE TEMP B-TREE FOR count(DISTINCT)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "samples_ms": [
+        504.4934,
+        511.998,
+        508.5833
+      ],
+      "median_ms": 508.5833,
+      "speedup": 7.065,
+      "comparisons": 504,
+      "delta_counts_and_cents": {
+        "trade_count": 0,
+        "total_leg_count": 0,
+        "total_notional": 0,
+        "total_mtm_aud": 0,
+        "total_realized_pnl_aud": 0,
+        "total_unrealized_pnl_aud": 0,
+        "total_dv01": 0
+      }
+    },
+    {
+      "id": 2,
+      "result": "Ready for human review",
+      "sql": "SELECT\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector AS counterparty_sector,\n    COUNT(DISTINCT t.trade_id) AS trade_count,\n    SUM(\n            (SELECT COUNT(*) FROM trade_legs l WHERE l.trade_id = t.trade_id)\n    ) AS total_leg_count,\n    SUM(t.notional_amount) AS total_notional,\n    to_cents(SUM(v.mtm_amount * v.fx_rate_to_aud)) AS total_mtm_aud,\n    to_cents(SUM(v.realized_pnl * v.fx_rate_to_aud)) AS total_realized_pnl_aud,\n    to_cents(SUM(v.unrealized_pnl * v.fx_rate_to_aud)) AS total_unrealized_pnl_aud,\n    SUM(v.dv01) AS total_dv01\nFROM trades t\n         JOIN trading_books b\n              ON b.book_id = t.book_id\n         JOIN counterparties c\n              ON c.counterparty_id = t.counterparty_id\n         JOIN trade_valuations v\n              ON v.trade_id = t.trade_id\nWHERE\n    t.trade_date >= '2026-01-01'\n  AND UPPER(t.trade_status) IN ('LIVE', 'AMENDED')\n  AND t.currency = 'AUD'  AND c.is_active = TRUE\n  AND v.valuation_date = (\n    SELECT MAX(v2.valuation_date)\n    FROM trade_valuations v2\n    WHERE v2.trade_id = t.trade_id\n      AND v2.valuation_date <= '2026-11-30'\n)\nGROUP BY\n    b.book_code,\n    b.desk_name,\n    b.asset_class,\n    c.sector\nORDER BY\n    b.book_code,\n    c.sector",
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)"
+      ],
+      "rollback": [
+        "DROP INDEX fde_trade_legs_1",
+        "DROP INDEX fde_trade_valuations_1_2"
+      ],
+      "reason": "Index observed join/range predicates: [['trade_valuations', 'trade_id', 'valuation_date'], ['trade_legs', 'trade_id']]",
+      "plan": [
+        "SEARCH t USING INDEX idx_trades_currency (currency=?)",
+        "SEARCH b USING INTEGER PRIMARY KEY (rowid=?)",
+        "BLOOM FILTER ON c (counterparty_id=?)",
+        "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH v USING INDEX fde_trade_valuations_1_2 (trade_id=? AND valuation_date=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "SEARCH v2 USING COVERING INDEX fde_trade_valuations_1_2 (trade_id=? AND valuation_date<?)",
+        "USE TEMP B-TREE FOR GROUP BY",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SEARCH l USING COVERING INDEX fde_trade_legs_1 (trade_id=?)",
+        "USE TEMP B-TREE FOR count(DISTINCT)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "samples_ms": [
+        2.4475,
+        2.2614,
+        2.2183
+      ],
+      "median_ms": 2.2614,
+      "speedup": 1588.941,
+      "comparisons": 504,
+      "delta_counts_and_cents": {
+        "trade_count": 0,
+        "total_leg_count": 0,
+        "total_notional": 0,
+        "total_mtm_aud": 0,
+        "total_realized_pnl_aud": 0,
+        "total_unrealized_pnl_aud": 0,
+        "total_dv01": 0
+      },
+      "regression_seed": 43,
+      "rollback_verified": true
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "usd": 0,
+  "elapsed_seconds": 20.4,
+  "baseline": {
+    "id": "Baseline",
+    "plan": [
+      "SCAN v",
+      "BLOOM FILTER ON t (trade_id=?)",
+      "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)",
+      "CORRELATED SCALAR SUBQUERY 2",
+      "SEARCH v2",
+      "SEARCH b USING INTEGER PRIMARY KEY (rowid=?)",
+      "BLOOM FILTER ON c (counterparty_id=?)",
+      "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+      "USE TEMP B-TREE FOR GROUP BY",
+      "CORRELATED SCALAR SUBQUERY 1",
+      "SCAN l",
+      "USE TEMP B-TREE FOR count(DISTINCT)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "samples_ms": [
+      3584.2357,
+      3597.0073,
+      3593.2305
+    ],
+    "median_ms": 3593.2305,
+    "result": "Exact",
+    "groups": 72,
+    "totals_counts_and_cents": [
+      995,
+      1489,
+      1239186472221,
+      -126181538,
+      161916965,
+      -268789298,
+      -13078656
+    ],
+    "delta_counts_and_cents": {
+      "trade_count": 0,
+      "total_leg_count": 0,
+      "total_notional": 0,
+      "total_mtm_aud": 0,
+      "total_realized_pnl_aud": 0,
+      "total_unrealized_pnl_aud": 0,
+      "total_dv01": 0
+    }
+  }
+}

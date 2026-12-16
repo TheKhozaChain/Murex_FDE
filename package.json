@@ -1,6 +1,6 @@
 {
   "name": "murex-fde-workbench",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -13,6 +13,15 @@
     "test": "npm run test:core && npm run build && node --test tests/rendered-html.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "typecheck": "tsc --noEmit",
+    "engineer:setup": "python3 -m pip install --target database-performance-lab/.sql-deps --upgrade -r database-performance-lab/requirements.txt",
+    "engineer:keys": "python3 database-performance-lab/autonomous/manage_keys.py",
+    "engineer:check": "python3 database-performance-lab/autonomous/compare.py --models all --check-only",
+    "engineer:tournament": "python3 database-performance-lab/autonomous/compare.py --models all",
+    "engineer:route": "python3 database-performance-lab/autonomous/compare.py --route --models all",
+    "engineer:compare": "python3 database-performance-lab/autonomous/compare.py",
+    "engineer:auto": "python3 database-performance-lab/autonomous/run.py",
+    "engineer:test": "python3 -m unittest discover -s database-performance-lab/autonomous",
+    "engineer:eval": "python3 database-performance-lab/autonomous/evaluate.py",
     "engineer": "node --import tsx scripts/run-engineer.ts",
     "eval": "node --import tsx scripts/run-eval.ts",
     "db:generate": "drizzle-kit generate",

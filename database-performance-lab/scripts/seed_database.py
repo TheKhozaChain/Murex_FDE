@@ -14,7 +14,7 @@ import io
 import random
 import time
 from datetime import date, timedelta
-import psycopg2
+
 
 SCALES = {
     "smoke": 2_000,
@@ -50,8 +50,8 @@ def main():
     parser.add_argument("--scale", choices=SCALES.keys(), default="medium")
     args = parser.parse_args()
 
+    import psycopg2
     n_trades = SCALES[args.scale]
-    rng = random.Random(42)
 
     t0 = time.time()
     conn_kwargs = {"dbname": args.dbname, "host": args.host, "port": args.port}
@@ -65,6 +65,17 @@ def main():
     print(f"Truncating existing tables...")
     cur.execute("TRUNCATE trade_legs, trade_valuations, trades, trading_books, counterparties RESTART IDENTITY CASCADE;")
 
+    generate(cur, n_trades, copy_rows, conn.commit)
+    print("Running ANALYZE...")
+    cur.execute("ANALYZE;")
+    conn.commit()
+    cur.close()
+    conn.close()
+    print(f"Done in {time.time() - t0:.1f}s.")
+
+
+def generate(cur, n_trades, copy_rows, commit, seed=42):
+    rng = random.Random(seed)
     # 1. Counterparties (200)
     print("Seeding counterparties...")
     cp_rows = []
@@ -97,7 +108,7 @@ def main():
     copy_rows(cur, "trading_books", ("book_code", "desk_name", "asset_class", "base_currency"), books)
 
     # 3. Trades, Valuations, Legs in batches
-    print(f"Seeding {n_trades:,} trades + valuations + legs (scale={args.scale})...")
+    print(f"Seeding {n_trades:,} trades + valuations + legs...")
     start_date = date(2025, 1, 1)
     total_days = (date(2026, 11, 30) - start_date).days
     val_dates = [date(2026, 11, 27), date(2026, 11, 28), date(2026, 11, 30)]
@@ -166,15 +177,7 @@ def main():
             ("trade_id", "leg_number", "pay_receive", "fixed_float", "notional_amount", "rate_or_spread"),
             leg_rows,
         )
-        conn.commit()
-        print(f"  Committed up to trade_id {batch_end:,}...")
-
-    print("Running ANALYZE...")
-    cur.execute("ANALYZE;")
-    conn.commit()
-    cur.close()
-    conn.close()
-    print(f"Done in {time.time() - t0:.1f}s.")
+        commit()
 
 
 if __name__ == "__main__":

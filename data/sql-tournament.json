@@ -1,0 +1,164 @@
+{
+  "fingerprint": "c662238827809e878ccae9341a9748cba78375807b5f2c70984e572e685a64de",
+  "records": [
+    {
+      "profile": "offline",
+      "model": "Offline rules",
+      "session": "B",
+      "pass": true,
+      "baseline": 4371.073,
+      "samples": [
+        4.6499,
+        4.4127,
+        4.3645
+      ],
+      "ms": 4.4127,
+      "gain": 990.567,
+      "usd": 0,
+      "seconds": 33.95,
+      "proposal": 0.0012,
+      "attempts": 2,
+      "tokens": 0,
+      "comparisons": 504,
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)"
+      ],
+      "rewrite": false,
+      "rollback": true,
+      "sha256": "68c468679672cb46d2a56532fea96c617a67708495d964e3fb79aee5c8822bbc"
+    },
+    {
+      "profile": "mini",
+      "model": "gpt-5.4-mini",
+      "session": "B",
+      "pass": false,
+      "baseline": 4338.2154,
+      "samples": [],
+      "ms": null,
+      "gain": null,
+      "usd": 0.010391,
+      "seconds": 29.61,
+      "proposal": 9.712,
+      "attempts": 3,
+      "tokens": 5499,
+      "comparisons": 0,
+      "indexes": [],
+      "rewrite": false,
+      "rollback": false,
+      "sha256": "4ddf6a04da24aa1ba7306fbd1142e77d63d3a56bc54264df4b047fee7cf6b679"
+    },
+    {
+      "profile": "astra",
+      "model": "gpt-6.3-astra",
+      "session": "B",
+      "pass": true,
+      "baseline": 4389.7619,
+      "samples": [
+        5.5762,
+        4.9556,
+        4.7355
+      ],
+      "ms": 4.9556,
+      "gain": 885.818,
+      "usd": 0.016624,
+      "seconds": 38.51,
+      "proposal": 7.6513,
+      "attempts": 1,
+      "tokens": 1414,
+      "comparisons": 504,
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)",
+        "CREATE INDEX fde_trades_10_0 ON trades (currency, trade_id)"
+      ],
+      "rewrite": false,
+      "rollback": true,
+      "sha256": "a0c3c4d0e41964eb073c418697eeefb08d1ab3455a0e34aabb9657ae479a6e02"
+    },
+    {
+      "profile": "fable",
+      "model": "claude-fable-5-2",
+      "session": "B",
+      "pass": true,
+      "baseline": 4352.033,
+      "samples": [
+        5.0702,
+        4.746,
+        4.4984
+      ],
+      "ms": 4.746,
+      "gain": 916.99,
+      "usd": 0.12484,
+      "seconds": 55.44,
+      "proposal": 24.7936,
+      "attempts": 1,
+      "tokens": 4629,
+      "comparisons": 504,
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)",
+        "CREATE INDEX fde_trades_10_4 ON trades (currency, trade_date)"
+      ],
+      "rewrite": true,
+      "rollback": true,
+      "sha256": "c5fc86fa111e879a308514b8d65ddb3460117a11567037beeb9b500e282b73c3"
+    },
+    {
+      "profile": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "session": "A",
+      "pass": true,
+      "baseline": 4325.3737,
+      "samples": [
+        14.4077,
+        12.9607,
+        12.9349
+      ],
+      "ms": 12.9607,
+      "gain": 333.73,
+      "usd": 0.025192,
+      "seconds": 44.33,
+      "proposal": 13.4812,
+      "attempts": 1,
+      "tokens": 4028,
+      "comparisons": 504,
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)",
+        "CREATE INDEX fde_trades_10_4 ON trades (currency, trade_date)"
+      ],
+      "rewrite": true,
+      "rollback": true,
+      "sha256": "88c641ff551b71ea939a71c269c9d7a14539bb2d538dac660a830305cdbabfa3"
+    },
+    {
+      "profile": "opus",
+      "model": "claude-opus-5-5",
+      "session": "A",
+      "pass": true,
+      "baseline": 4387.4425,
+      "samples": [
+        15.151,
+        12.6205,
+        12.2728
+      ],
+      "ms": 12.6205,
+      "gain": 347.644,
+      "usd": 0.051124,
+      "seconds": 49.29,
+      "proposal": 18.159,
+      "attempts": 1,
+      "tokens": 4065,
+      "comparisons": 504,
+      "indexes": [
+        "CREATE INDEX fde_trade_valuations_1_2 ON trade_valuations (trade_id, valuation_date)",
+        "CREATE INDEX fde_trade_legs_1 ON trade_legs (trade_id)",
+        "CREATE INDEX fde_trades_10_4 ON trades (currency, trade_date)"
+      ],
+      "rewrite": true,
+      "rollback": true,
+      "sha256": "e15e2be13cc8b93e524436e590741319f2354e720908ef361d6ffaa3bcff1320"
+    }
+  ]
+}
