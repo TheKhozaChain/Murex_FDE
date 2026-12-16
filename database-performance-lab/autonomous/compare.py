@@ -11,6 +11,7 @@ import sys
 import urllib.error
 from uuid import uuid4
 
+from enterprise import LEVELS
 from preflight import check_access
 from routing import history, priority, next_action, interval
 from tournament import BudgetStop, Ledger, PROFILES, standings
@@ -26,13 +27,21 @@ CASES = {
 }
 
 
+SUITE = list(CASES)
+CASES.update({k:(*v[:4],'REVIEW') for k,v in LEVELS.items()})
+
+
+def workloads(case):
+    return SUITE if case=='suite' else list(LEVELS) if case=='enterprise' else [case]
+
+
 def options(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--route', action='store_true', help='Stop at the first verified change or financial hold')
     parser.add_argument('--live', action='store_true', help='Enable paid OpenAI and Claude API calls')
     parser.add_argument('--check-only', action='store_true', help='Check API access without running the lab')
     parser.add_argument('--engine', choices=['sqlite', 'postgres'], default='sqlite')
-    parser.add_argument('--case', choices=[*CASES, 'suite'], default='aud')
+    parser.add_argument('--case', choices=[*CASES, 'suite', 'enterprise'], default='aud')
     parser.add_argument('--trades', type=int, choices=[2000, 20000], default=2000)
     parser.add_argument('--attempts', type=int, choices=range(1, 6), default=3)
     parser.add_argument('--speedup', type=float, default=10)
@@ -46,6 +55,8 @@ def options(argv=None):
     parser.add_argument('--tokens', action='append', default=[], metavar='PROFILE=COUNT')
     parser.add_argument('--effort', action='append', default=[], metavar='PROFILE=LEVEL')
     opts = parser.parse_args(argv)
+    if opts.case in [*LEVELS,'enterprise'] and (opts.route or opts.engine!='postgres'):
+        parser.error('Enterprise comparison requires PostgreSQL and full trials without routing')
     if not math.isfinite(opts.budget_usd) or opts.budget_usd < 0:
         parser.error('Budget must be finite and nonnegative')
     opts.profiles = list(PROFILES) if opts.models=='all' else opts.models.split(',')
@@ -88,7 +99,7 @@ def credentials(opts):
         return True
     if not opts.check_only:
         print('Maximum generation requests:',
-              len(opts.profiles) * opts.repeats * opts.attempts * (len(CASES) if opts.case == 'suite' else 1))
+              len(opts.profiles) * opts.repeats * opts.attempts * len(workloads(opts.case)))
         print('Estimated spending limit USD', opts.budget_usd, 'Profiles:', ', '.join(opts.profiles))
     selected = {}
     for profile in opts.profiles:
@@ -264,7 +275,7 @@ def publish(folder, data):
 def compare(opts, folder, runner=investigate):
     folder.mkdir(parents=True, exist_ok=False)
     print('Comparison:', folder/'index.html', flush=True)
-    cases = list(CASES) if opts.case == 'suite' else [opts.case]
+    cases = workloads(opts.case)
     rows = []
     data = dict(status='Running', engine=opts.engine, trades=opts.trades, samples=3,
                 speedup=opts.speedup, target_ms=opts.target_ms, attempt_limit=opts.attempts, rows=rows)
@@ -284,6 +295,8 @@ def compare(opts, folder, runner=investigate):
             for profile in ['offline'] + order:
                 args = settings(opts, case, profile)
                 provider = args.provider
+                if case in LEVELS and profile=='offline':
+                    args.model = 'SQL reference'
                 args.trial = f'{case}-{profile}-{repeat}'
                 args.ledger = ledger
                 row = dict(case=case, profile=profile, provider=provider, model=args.model or 'Plan rules',
@@ -291,6 +304,8 @@ def compare(opts, folder, runner=investigate):
                            effort=args.effort or 'default', max_output=args.max_output,
                            rates_usd_per_million=[args.input_price,args.output_price],
                            status='Queued', verdict='—')
+                if case in LEVELS:
+                    row['max_new_indexes'] = LEVELS[case][-1]
                 if opts.route and profile!='offline':
                     row['routing'] = priority(args,records)
                 rows.append(row)

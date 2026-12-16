@@ -11,6 +11,7 @@ import sys
 import time
 from uuid import uuid4
 
+from enterprise import LEVELS, source, perturb, reference, enforce
 from lab import SCOPES, ROOT, cluster, controls, experiment, measure, reconcile, report, seed
 from proposals import OutputLimit, propose, compile_change, validate
 
@@ -59,7 +60,9 @@ def investigate(args, folder, advisor=propose):
     print('Live review:',folder/'index.html',flush=True)
     lite = args.engine=='sqlite'
     canonical = report(args.currency,args.date,args.engine,args.scope)
-    original = canonical
+    case = getattr(args,'variant','')
+    limit = LEVELS[case][-1] if case in LEVELS else 3
+    original = source(canonical,case)
     if getattr(args, 'variant', '') == 'leg-notional':
         # Each synthetic trade has exactly one first leg with its full notional.
         # Require the alternate source to agree with the canonical report on both seeds.
@@ -86,6 +89,7 @@ def investigate(args, folder, advisor=propose):
     try:
         with cluster(args.engine) as db:
             seed(db,args.trades,args.seed)
+            perturb(db,case,False)
             update('Measuring original report')
             totals = controls(db,lite,args.currency,args.date,args.scope)
             with experiment(db,[],args.timeout_ms) as query:
@@ -102,6 +106,9 @@ def investigate(args, folder, advisor=propose):
             context=dict(original=original,plan=plan,engine=args.engine,history=[],
                          baseline_ms=median(times),target_ms=args.target_ms,min_speedup=args.speedup)
             seen = {(original,())}
+            if case in LEVELS:
+                context['max_new_indexes'] = limit
+                state.update(workload=case,max_new_indexes=limit)
             for attempt in range(1,args.attempts+1):
                 update(f'Generating proposal {attempt}')
                 item=dict(id=attempt,result='Pending',stage='SQL generation')
@@ -109,7 +116,8 @@ def investigate(args, folder, advisor=propose):
                 try:
                     started = time.monotonic()
                     try:
-                        proposal=advisor(args,context,state['tokens'])
+                        proposal=(reference(original) if case in LEVELS and args.provider=='offline' and advisor is propose
+                                  else advisor(args,context,state['tokens']))
                     finally:
                         item['proposal_seconds']=round(time.monotonic()-started,4)
                     if proposal is None:
@@ -117,6 +125,7 @@ def investigate(args, folder, advisor=propose):
                         break
                     try:
                         item['stage']='SQL validation'
+                        enforce(proposal,limit)
                         sql,ddl,undo = compile_change(proposal,original)
                     except ValueError:
                         # Retain bounded diagnostic text only. Never export it as an executable script.
@@ -148,6 +157,7 @@ def investigate(args, folder, advisor=propose):
                         update('Checking fresh seed and rehearsing rollback')
                         with cluster(args.engine) as fresh:
                             seed(fresh,args.trades,args.seed+1)
+                            perturb(fresh,case,True)
                             checks=controls(fresh,lite,args.currency,args.date,args.scope)
                             with experiment(fresh,[],args.timeout_ms) as query:
                                 c,r=query(original)

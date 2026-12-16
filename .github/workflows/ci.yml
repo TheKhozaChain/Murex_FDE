@@ -49,3 +49,16 @@ jobs:
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           python database-performance-lab/autonomous/replay_mini.py
+      - name: Check all four enterprise references
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          python database-performance-lab/autonomous/compare.py --engine postgres --case enterprise --models all --speedup 2
+          python - <<'PY'
+          import json, pathlib
+          for f in sorted(pathlib.Path('database-performance-lab/outputs/autonomous').glob('compare-*/l*-offline-1/evidence.json')):
+              d=json.loads(f.read_text())
+              if 'workload' not in d:
+                  continue
+              a=d['attempts'][-1]
+              print('V42_REFERENCE',json.dumps(dict(case=d['workload'],cap=d['max_new_indexes'],baseline=d['baseline']['median_ms'],samples=a['samples_ms'],ms=a['median_ms'],gain=a['speedup'],checks=a['comparisons'],rollback=a['rollback_verified'])))
+          PY

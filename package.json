@@ -16,6 +16,7 @@
     "engineer:setup": "python3 -m pip install --target database-performance-lab/.sql-deps --upgrade -r database-performance-lab/requirements.txt",
     "engineer:keys": "python3 database-performance-lab/autonomous/manage_keys.py",
     "engineer:check": "python3 database-performance-lab/autonomous/compare.py --models all --check-only",
+    "engineer:enterprise": "python3 database-performance-lab/autonomous/compare.py --engine postgres --models all --case enterprise --speedup 2",
     "engineer:tournament": "python3 database-performance-lab/autonomous/compare.py --models all",
     "engineer:route": "python3 database-performance-lab/autonomous/compare.py --route --models all",
     "engineer:compare": "python3 database-performance-lab/autonomous/compare.py",
