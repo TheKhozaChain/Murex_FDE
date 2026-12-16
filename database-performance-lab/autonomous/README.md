@@ -182,3 +182,34 @@ python3 database-performance-lab/autonomous/replay_mini.py
 The [original trial](../../data/sql-tournament.json) failed validation on all three attempts. The old validator rejected the names `latest_v` and `latest`. Each [saved SQL statement](mini/) is replayed independently with 20,000 synthetic trades, seed 42 and a matching baseline row hash. The thresholds are 50× and 2,000 ms. Only candidates that meet both thresholds and reconcile advance to seed 43 and the rollback check.
 
 The old evidence retained SQL previews under the 9,000-character cap but no index specifications. The replay adds no indexes and makes no generation calls. Use the per-attempt medians relative to their own baselines. The runner hardware differs from the original tournament. [Replay evidence](../../data/mini-replay.json) stays separate from historical rankings.
+
+## Enterprise benchmark
+
+Use the PostgreSQL lab environment with the Python requirements, psycopg2 and PostgreSQL utilities on PATH. Run from the repository root.
+
+```sh
+npm run engineer:setup
+npm run engineer:enterprise
+```
+
+This runs four deterministic SQL references without contacting providers. Open the printed local HTML path. Each case runs on 2,000 synthetic trades, measures the median of three query samples and requires at least 2× speedup within 2,000 ms. The reference uses grouped joins without new indexes. It checks feasibility and is excluded from model rankings.
+
+| Level | Report task | New indexes allowed |
+| --- | --- | ---: |
+| l1-exposure | Compute AUD exposures and seven exact measures by book and sector | 3 |
+| l2-notional | Calculate first-leg notional for rates trades at an earlier cutoff | 1 |
+| l3-asof | Ignore later prices and fall back across missing valuation snapshots | 0 |
+| l4-sparse | Preserve trades without legs and fall back to trade notional | 0 |
+
+The two hardest levels remove some cutoff snapshots. Level 3 also removes legs on the second seed. Level 4 removes legs on both. Candidates must match ordered financial groups, independent totals and a second seed, then pass rollback verification. Each trial has a fresh database. Repeats rotate cloud order and reuse matched fixtures.
+
+### Optional paid comparison
+
+```sh
+npm run engineer:check
+npm run engineer:enterprise -- --live --attempts 1 --budget-usd 3
+```
+
+This pilot permits up to 20 generation requests. The ledger reserves estimated costs before requests. A budget stop can leave some models incomplete. The limit applies to estimates, with actual billing determined by the provider. The default profiles use their configured model settings. Use the same token and effort overrides when reproducing a run.
+
+For a larger test choose `--trades 20000 --speedup 50` and recalibrate the references offline before using paid calls. Select one level with `--case l4-sparse`. Increase `--repeats` for repeatability. A single pilot cannot establish model superiority. Inspect trial evidence before attributing a failure to the model. Compare USD per pass within a level, including the cost of failed attempts. Missing usage, an inconsistent baseline or an incomplete level prevents a cost score. A reference miss means the workload needs investigation before drawing conclusions.

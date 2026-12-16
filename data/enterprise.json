@@ -1,0 +1,65 @@
+{
+  "run": "https://github.com/TheKhozaChain/Murex_FDE/actions/runs/49726723108/job/153182925337",
+  "engine": "postgres",
+  "trades": 2000,
+  "speedup": 2,
+  "targetMs": 2000,
+  "results": [
+    {
+      "case": "l1-exposure",
+      "cap": 3,
+      "baseline": 73.3685,
+      "samples": [
+        5.6339,
+        5.608,
+        5.5266
+      ],
+      "ms": 5.608,
+      "gain": 13.083,
+      "checks": 357,
+      "rollback": true
+    },
+    {
+      "case": "l2-notional",
+      "cap": 1,
+      "baseline": 22.071,
+      "samples": [
+        5.8375,
+        5.7623,
+        5.7397
+      ],
+      "ms": 5.7623,
+      "gain": 3.83,
+      "checks": 154,
+      "rollback": true
+    },
+    {
+      "case": "l3-asof",
+      "cap": 0,
+      "baseline": 58.2677,
+      "samples": [
+        5.3673,
+        5.3349,
+        5.3251
+      ],
+      "ms": 5.3349,
+      "gain": 10.922,
+      "checks": 371,
+      "rollback": true
+    },
+    {
+      "case": "l4-sparse",
+      "cap": 0,
+      "baseline": 60.0313,
+      "samples": [
+        6.0968,
+        6.1027,
+        6.0208
+      ],
+      "ms": 6.0968,
+      "gain": 9.846,
+      "checks": 336,
+      "rollback": true
+    }
+  ]
+}

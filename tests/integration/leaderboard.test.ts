@@ -44,3 +44,17 @@ test("Mini replays stay linked to the failed original and saved SQL", () => {
     assert.ok(row.gain >= 50 && Math.abs(row.gain - row.baseline / row.ms) < 0.001);
   }
 });
+
+import enterprise from "../../data/enterprise.json";
+
+test("enterprise reference evidence matches the four index limits and timing gates", () => {
+  assert.deepEqual(enterprise.results.map(r=>r.cap),[3,1,0,0]);
+  assert.deepEqual(enterprise.results.map(r=>r.case),["l1-exposure","l2-notional","l3-asof","l4-sparse"]);
+  for (const row of enterprise.results) {
+    assert.ok(row.checks>0 && row.checks%7===0 && row.rollback);
+    assert.equal(row.samples.length,3);
+    assert.equal(row.ms,[...row.samples].sort((a,b)=>a-b)[1]);
+    assert.ok(row.ms<=enterprise.targetMs && row.gain>=enterprise.speedup);
+    assert.ok(Math.abs(row.baseline/row.ms-row.gain)<0.001);
+  }
+});

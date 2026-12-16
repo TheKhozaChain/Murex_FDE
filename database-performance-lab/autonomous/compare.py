@@ -330,8 +330,12 @@ def compare(opts, folder, runner=investigate):
                 else:
                     jobs.append((row,args))
     blocked = {}
+    infeasible = set()
     for row,args in jobs:
         group_key = (row['repeat'],row['case'])
+        if group_key in infeasible:
+            row.update(status='Skipped',detail='Reference failed on this workload')
+            continue
         if opts.route and group_key in closed:
             row.update(status='Bypassed',detail=closed[group_key][1])
             continue
@@ -349,6 +353,8 @@ def compare(opts, folder, runner=investigate):
         try:
             state = runner(args, dest)
             row.update(score(state, row['expected']))
+            if row['case'] in LEVELS and row['profile']=='offline' and row['verdict']!='PASS':
+                infeasible.add(group_key)
             row['evidence_sha256'] = hashlib.sha256((dest/'evidence.json').read_bytes()).hexdigest()
             if opts.route:
                 action,reason = next_action(state,references.get(group_key))

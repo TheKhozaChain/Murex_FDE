@@ -321,3 +321,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .v4-replay {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .v4-replay>div {padding:16px;background:#eff9f6;border-radius:10px;color:#164c47;overflow-wrap:anywhere}
 .v4-replay strong {display:block;font-size:1.35rem;margin:6px 0;font-variant-numeric:tabular-nums}
+.benchmark .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.benchmark .levels button{background:white;color:var(--ink);border:1px solid var(--line);text-align:left;padding:14px;border-radius:8px}
+.benchmark .levels strong{display:block;margin-top:6px}
+.benchmark .levels small{font-size:.72rem;letter-spacing:.045em}
+.benchmark .levels button[aria-pressed=true],.benchmark .levels button:hover{background:#eff9f6;color:#12594f;border-color:#328777}

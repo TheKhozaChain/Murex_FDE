@@ -10,6 +10,12 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
+## V4.2 Enterprise benchmark
+
+[Explore the four challenges](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [Run locally](database-performance-lab/autonomous/README.md#enterprise-benchmark) · [PostgreSQL evidence](data/enterprise.json)
+
+Run `npm run engineer:enterprise` after lab setup. The offline references test exposure, first-leg notional, valuation cutoffs and missing legs. The two hardest tasks allow no new indexes. All four reference queries passed on 2,000 synthetic trades. Paid model trials require explicit live mode.
+
 ## V4 SQL engineering
 
 [Open the six-engineer leaderboard](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [Watch the 30-second demo](https://murex-fde-workbench.thekhoza.chatgpt.site/media/sql-v4.mp4) · [Routing and evidence diagrams](docs/v4-architecture.md)

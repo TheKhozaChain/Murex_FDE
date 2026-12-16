@@ -3,6 +3,7 @@
 import { useState } from "react";
 import evidence from "../../data/sql-tournament.json";
 import replay from "../../data/mini-replay.json";
+import enterprise from "../../data/enterprise.json";
 import repeats from "../../data/sql-repeats.json";
 import { downloadText } from "./CaseOverview";
 
@@ -17,6 +18,39 @@ const money = (v:number) => v ? "$"+v.toFixed(4) : "$0";
 const pretty = (row:Row,k:Measure) => k==="ms" ? row.ms?.toFixed(2)+" ms" : k==="usd" ? money(row.usd) : k==="gain" ? row.gain?.toFixed(1)+"×" : row.seconds.toFixed(2)+" s";
 const files = "https://github.com/TheKhozaChain/Murex_FDE/tree/main/database-performance-lab/autonomous";
 const columns = ["model","session","pass","baseline","ms","gain","seconds","proposal","usd","tokens","attempts","comparisons","rollback","sha256"] as const;
+
+const tasks = [
+  ["Book exposure","Preserve all seven financial measures while speeding up the AUD report."],
+  ["First-leg notional","Calculate rates notional from leg one without counting the same trade twice."],
+  ["Valuation cutoff","Use the latest eligible price per trade, even when the cutoff snapshot is missing. Keep later prices out."],
+  ["Missing legs","Keep trades with no legs, return a zero count and use trade notional when the first leg is missing."]
+];
+
+function EnterprisePanel(){
+  const [level,select]=useState(0);
+  const r=enterprise.results[level];
+  return <section className="v4-panel benchmark">
+    <div className="eyebrow">Enterprise benchmark · PostgreSQL · 2,000 trades</div>
+    <h2>Four levels of SQL optimisation</h2>
+    <p>Each reference query cleared a 2× target and a 2-second deadline. The five cloud models have yet to run these challenges.</p>
+    <div className="levels">{tasks.map(([title],i)=>
+      <button key={title} aria-pressed={level===i} onClick={()=>select(i)}>
+        <small>LEVEL {i+1} · {enterprise.results[i].cap} NEW {enterprise.results[i].cap===1?"INDEX":"INDEXES"}</small>
+        <strong>{title}</strong>
+      </button>)}</div>
+    <div aria-live="polite">
+      <p>{tasks[level][1]}</p>
+      <div className="v4-strip">
+        <div><small>Original median</small><b>{r.baseline.toFixed(2)} ms</b></div>
+        <div><small>Reference median</small><b>{r.ms.toFixed(2)} ms</b></div>
+        <div><small>Speedup</small><b>{r.gain.toFixed(1)}×</b></div>
+        <div><small>Exact checks</small><b>{r.checks} / {r.checks}</b></div>
+      </div>
+      <p>Reference SQL used zero new indexes. Three samples in milliseconds were {r.samples.join(", ")}. A second seed and rollback check passed.</p>
+    </div>
+    <a href={files+"#enterprise-benchmark"}>Run the benchmark locally</a> · <a href={enterprise.run}>Inspect CI evidence</a>
+  </section>;
+}
 
 export function EngineerBoard(){
   const [measure, setMeasure] = useState<Measure>("ms");
@@ -37,10 +71,13 @@ export function EngineerBoard(){
     downloadText("murex-v4-aud.csv",[[...columns,"outcome"].join(","),...rows.map(r=>[...columns.map(k=>r[k]),r.pass?"Ready for review":"Failed validation"].join(","))].join("\n"));
   }
   return <div className="v4">
-    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.1</div>
-      <h1>Engineer leaderboard</h1><p>PostgreSQL · 20,000 synthetic trades · AUD report · 30 November 2026</p></div>
-      <div className="v4-actions"><button className="secondary" onClick={exportRows}>Export CSV</button>
-      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay},null,2))}>Evidence JSON</button></div></header>
+    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.2</div>
+      <h1>Engineer leaderboard</h1><p>Synthetic reports · PostgreSQL and SQLite</p></div>
+      <div className="v4-actions"><button className="secondary" onClick={exportRows}>AUD CSV</button>
+      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise},null,2))}>Evidence JSON</button></div></header>
+    <EnterprisePanel/>
+    <h2 style={{marginTop:32}}>Historical AUD tournament</h2>
+    <p>PostgreSQL · 20,000 synthetic trades · 30 November 2026</p>
     <div className="v4-strip"><div><small>Fastest query</small><b>4.41 ms</b><span>Offline rules · two indexes</span></div>
       <div><small>Fastest cloud query</small><b>4.75 ms</b><span>Fable · three indexes and rewrite</span></div>
       <div><small>Lowest cloud cost to pass</small><b>$0.0166</b><span>Astra · original SQL preserved</span></div>
