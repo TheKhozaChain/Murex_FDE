@@ -1,0 +1,90 @@
+"use client";
+
+import { useState } from "react";
+import evidence from "../../data/sql-tournament.json";
+import repeats from "../../data/sql-repeats.json";
+import { downloadText } from "./CaseOverview";
+
+const names: Record<string,string> = {
+  offline:"Offline rules", mini:"GPT-5.4 mini", astra:"GPT-6.3 Astra",
+  fable:"Claude Fable 5.2", opus:"Claude Opus 5.5", sonnet:"Claude Sonnet 5.5",
+};
+const measures = {ms:"Query time",seconds:"Total time",usd:"API cost",gain:"Speedup"};
+type Measure = keyof typeof measures;
+type Row = typeof evidence.records[number];
+const money = (v:number) => v ? "$"+v.toFixed(4) : "$0";
+const pretty = (row:Row,k:Measure) => k==="ms" ? row.ms?.toFixed(2)+" ms" : k==="usd" ? money(row.usd) : k==="gain" ? row.gain?.toFixed(1)+"×" : row.seconds.toFixed(2)+" s";
+const files = "https://github.com/TheKhozaChain/Murex_FDE/tree/main/database-performance-lab/autonomous";
+const columns = ["model","session","pass","baseline","ms","gain","seconds","proposal","usd","tokens","attempts","comparisons","rollback","sha256"] as const;
+
+export function EngineerBoard(){
+  const [measure, setMeasure] = useState<Measure>("ms");
+  const [cloud, setCloud] = useState(false);
+  const [pick, setPick] = useState("offline");
+  const [runs, setRuns] = useState(100);
+  const [target, setTarget] = useState(10);
+  const [scope, setScope] = useState("AUD");
+  const [budget, setBudget] = useState(0.15);
+  const rows = evidence.records.filter(r=>!cloud || r.profile!=="offline").sort((a,b)=>
+    Number(b.pass)-Number(a.pass) || ((a[measure]??0)-(b[measure]??0))*(measure==="gain"?-1:1));
+  const active=rows.find(r=>r.profile===pick) ?? rows[0];
+  const max = Math.max(...rows.filter(r=>r.pass).map(r=>r[measure]??0));
+  const eligible=evidence.records.filter(r=>r.pass && r.ms!==null && r.ms<=target && r.usd<=budget)
+    .sort((a,b)=>a.usd-b.usd || a.seconds-b.seconds);
+  const chosen=eligible[0];
+  function exportRows(){
+    downloadText("murex-v4-aud.csv",[columns.join(","),...rows.map(r=>columns.map(k=>r[k]).join(","))].join("\n"));
+  }
+  return <div className="v4">
+    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4</div>
+      <h1>Engineer leaderboard</h1><p>PostgreSQL · 20,000 synthetic trades · AUD report · 30 November 2026</p></div>
+      <div className="v4-actions"><button className="secondary" onClick={exportRows}>Export CSV</button>
+      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats},null,2))}>Evidence JSON</button></div></header>
+    <div className="v4-strip"><div><small>Fastest query</small><b>4.41 ms</b><span>Offline rules · two indexes</span></div>
+      <div><small>Fastest cloud query</small><b>4.75 ms</b><span>Fable · three indexes and rewrite</span></div>
+      <div><small>Lowest cloud cost to pass</small><b>$0.0166</b><span>Astra · original SQL preserved</span></div>
+      <div><small>Financial checks</small><b>504 / 504</b><span>For each of five accepted trials</span></div></div>
+    <div className="v4-layout">
+      <section className="v4-panel">
+        <h2>Verified outcomes</h2>
+        <div className="v4-tools"><label>Sort by <select value={measure} onChange={e=>setMeasure(e.target.value as Measure)}>{Object.entries(measures).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></label>
+        <label><input type="checkbox" checked={cloud} onChange={e=>setCloud(e.target.checked)}/> Cloud only</label></div>
+        <p>Bar length shows {measures[measure].toLowerCase()}. {measure==="gain"?"Higher":"Lower"} is better. Select a row to inspect it.</p>
+        {rows.map((r,i)=><button key={r.profile} aria-pressed={active.profile===r.profile} className="v4-row" onClick={()=>setPick(r.profile)}>
+          <span>{r.pass?i+1:"–"}</span><span><strong>{names[r.profile]}</strong>
+          {r.pass?<i><span style={{width:Math.max(1,(r[measure]??0)*100/max)+"%"}}/></i>:<small>Rejected before execution</small>}</span>
+          <b>{r.pass?pretty(r,measure):"Hold"}</b></button>)}
+        <p>Two sessions used identical baseline rows and controls. Each entry shows one trial. The three query samples per trial overlap for the top three, so their ordering may change.</p>
+      </section>
+      <section aria-live="polite" className="v4-panel">
+        <div className="eyebrow">Session {active.session} · {active.pass?"Ready for review":"Held"}</div>
+        <h2>{names[active.profile]}</h2>
+        <p>{!active.pass?"The earlier parser rejected descriptive aliases. No query ran. V4 accepts those structures, but this historical result stays unscored.":active.rewrite?"Rewrote the query and added indexes.":"Preserved the original query and added indexes."}</p>
+        <dl>{Object.entries({"Baseline":active.baseline.toFixed(2)+" ms","Median query":active.pass?pretty(active,"ms"):"Unmeasured","Speedup":active.pass?pretty(active,"gain"):"Unmeasured","Investigation":pretty(active,"seconds"),"Proposal time":active.proposal.toFixed(3)+" s","Estimated API cost":"US$"+active.usd.toFixed(6),"Tokens":active.tokens.toLocaleString("en-US"),"Attempts":active.attempts,"Second seed + rollback":active.rollback?"Passed":"Not reached"}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <details><summary>Samples, indexes and evidence hash</summary>
+          <p>{active.samples.length?active.samples.join(" / ")+" ms":"No samples"}</p>
+          {active.indexes.map(sql=><code key={sql}>{sql}</code>)}<small>SHA-256</small><code>{active.sha256}</code></details>
+      </section>
+    </div>
+    <section className="v4-panel">
+      <div className="eyebrow">What if · recorded results only</div><h2>Routing and operational impact</h2>
+      <p>Explore the lowest-cost passing strategy under a query deadline. This browser replay sends no requests. The local router can test new proposals when the offline engineer misses a target.</p>
+      <div className="v4-tools"><label>Scope <select value={scope} onChange={e=>setScope(e.target.value)}><option>AUD</option><option>Full portfolio</option></select></label>
+      <label>Deadline <select value={target} onChange={e=>setTarget(+e.target.value)}>{[4,4.8,5,10,20].map(n=><option value={n} key={n}>{n} ms</option>)}</select></label>
+      <label>Cloud budget <select value={budget} onChange={e=>setBudget(+e.target.value)}>{[0,0.02,0.05,0.15].map(n=><option value={n} key={n}>US${n}</option>)}</select></label>
+      <label>Monthly runs <select value={runs} onChange={e=>setRuns(+e.target.value)}>{[10,100,1000,10000].map(n=><option key={n}>{n}</option>)}</select></label></div>
+      <div className="v4-result">{scope!=="AUD"?<><b>Hold for reconciliation</b><p>The separate portfolio controls differ by AUD 0.04 on MTM and AUD 0.01 on unrealised P&amp;L. Changing models cannot clear this hold.</p></>:!chosen?<><b>No measured candidate meets the deadline</b><p>Escalate for a new investigation. Keep release on hold.</p></>:<>
+        <b>{names[chosen.profile]} · {pretty(chosen,"ms")} · human review required</b>
+        <p>At {runs.toLocaleString("en-US")} runs, the measured query reduction projects to {((chosen.baseline-(chosen.ms??0))*runs/60000).toFixed(2)} database minutes saved per month. This excludes setup, index maintenance and analyst time.</p>
+        <p>{eligible.find(r=>r.profile!=="offline")?"Lowest-cost cloud alternative within these limits is "+names[eligible.find(r=>r.profile!=="offline")!.profile]+".":"No cloud result fits both limits."} API cost applies per investigation.</p></>}</div>
+    </section>
+    <section className="v4-panel"><h2>Repeatability on SQLite</h2>
+    <p>21 offline trials · 2,000 synthetic trades · 5× target. Intervals are 95% bootstrap estimates over seven trial medians per case. These timings are separate from the PostgreSQL comparison.</p>
+    {repeats.map((r,i)=><details key={r.case}><summary>{["AUD exposure","First-leg notional","Portfolio hold"][i]} · {r.median.toFixed(3)} ms · {r.decision}</summary><p>Interval {r.bounds.join(" to ")} ms. Trial medians in ms were {r.samples.join(", ")}.</p></details>)}
+    <p>Sessions A and B used different model settings. Sonnet and Opus are from A. The remaining rows are from B, including a retry for Astra and Fable at medium effort. API costs are estimates for the displayed trials only.</p>
+    <a href={files}>Inspect the local runner and methodology</a></section>
+    <section className="v4-panel"><h2>How the router decides</h2>
+    <video controls preload="metadata" muted playsInline poster="/media/sql-v4.png" aria-label="Silent illustrated walkthrough of the SQL router and benchmark" src="/media/sql-v4.mp4"/>
+    <p>The local runner tests rules first, escalates missed targets within budget, checks a second seed and rehearses rollback. Any independent financial mismatch stops the route.</p></section>
+  </div>;
+}

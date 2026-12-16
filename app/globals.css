@@ -287,3 +287,34 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .eng section > button { margin:.45rem .8rem 0 0; }
 .eng .pg-input textarea { min-height:5rem; font:inherit; }
 .eng :is(.eng-ready,.eng-hold) p { overflow-wrap:anywhere; }
+
+/* V4 benchmark */
+.sidebar { overflow-y:auto }
+.v4 {font-size:1rem;line-height:1.5}
+.v4 .page-head,.v4-actions,.v4-tools {display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.v4 h2 {font-size:1.22rem;margin:0 0 12px;letter-spacing:-.02em}
+.v4 p,.v4 small,.v4-panel dt,.v4-tools,.v4-strip span {font-size:.875rem;color:#50646a}
+.v4 a,.v4 summary {color:var(--teal-dark);font-weight:600}
+.v4-strip {background:var(--nav);color:white;border-radius:14px;display:grid;grid-template-columns:repeat(4,1fr);padding:22px 6px}
+.v4-strip>div {display:grid;gap:4px;padding:0 18px;align-content:start}
+.v4-strip>div+div {border-left:1px solid #3d5b5e}
+.v4-strip small {color:#ace8d7}.v4-strip span {color:#c3d4d7}
+.v4-strip b {font-size:clamp(1.32rem,2vw,2rem);letter-spacing:-.04em}
+.v4-layout {display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.v4-panel {min-width:0;background:white;border:1px solid var(--line);padding:22px;border-radius:14px;margin-top:16px}
+.v4-tools {justify-content:space-between}
+.v4-tools select {padding:8px;background:white;color:var(--ink);border:1px solid #bacccb;border-radius:7px}
+.v4-row {width:100%;padding:14px 10px;display:grid;align-items:center;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;border:1px solid transparent;border-bottom-color:var(--line);text-align:left;background:white;color:var(--ink);font-size:.93rem}
+.v4-row[aria-pressed=true],.v4-row:hover {background:#eff9f6;border:1px solid #4c988e;border-radius:8px}
+.v4-row i,.v4-row i span {display:block;background:#e6efee;border-radius:8px;height:6px;margin-top:7px}
+.v4-row i span {background:var(--teal)}
+.v4-row small,.v4-panel code {display:block}
+.v4-panel dl>div {display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.v4-panel dd,.v4-row b {margin:0;font-size:.92rem;font-weight:600;font-variant-numeric:tabular-nums}
+.v4-panel code {font-size:.82rem;overflow-wrap:anywhere;margin-bottom:10px}
+.v4-panel summary {cursor:pointer;padding:8px 0;font-size:.92rem}
+.v4-result {padding:16px;background:#edf6f4;border-left:4px solid var(--teal);margin-top:16px}
+.v4-result p {margin:6px 0}
+.v4-panel video {width:100%;max-width:900px;display:block;border-radius:8px}
+@media(max-width:1120px){.v4-strip{grid-template-columns:repeat(2,1fr);row-gap:18px}.v4-layout{display:block}}
+@media(max-width:540px){.v4-strip,.v4-panel{padding:14px}.v4-strip>div{padding:0 6px}.v4-row{padding:12px 4px;gap:4px;font-size:.86rem}.v4-strip b{font-size:1.12rem}}

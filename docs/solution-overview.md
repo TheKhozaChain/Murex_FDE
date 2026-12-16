@@ -2,6 +2,8 @@
 
 **Controlled AI-assisted investigation for capital-markets production support**
 
+[V4 SQL routing and evidence diagrams](v4-architecture.md)
+
 ## 1. The morning exception problem
 
 Daily Market Risk opens with an **18.4% APAC FX movement**. The overnight valuation batch is green, yet the report cannot safely be released. A freshness check shows that the USD/JPY observation predates the required boundary, and deterministic exposure calculations identify **AUD 12.8m** in affected positions.

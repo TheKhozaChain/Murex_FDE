@@ -10,11 +10,35 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
+## V4 SQL engineering
+
+[Open the six-engineer leaderboard](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [Watch the 30-second demo](https://murex-fde-workbench.thekhoza.chatgpt.site/media/sql-v4.mp4) · [Routing and evidence diagrams](docs/v4-architecture.md)
+
+[![Watch the SQL benchmark demonstration](public/media/sql-v4.png)](https://murex-fde-workbench.thekhoza.chatgpt.site/media/sql-v4.mp4)
+
+Compare five verified PostgreSQL candidates and one held proposal. Inspect exact results, index changes, API costs and separate offline repeat measurements.
+
 ## Try the workflow
 
 1. Open **HVB-2847** and choose **Start investigation**. Select the timestamp finding to inspect the exact evidence. The observation predates the freshness cutoff by 47 hours.
 2. Read the recommendation, review its scope and approve or reject it. Approval and execution are separate steps. After execution, inspect the before-and-after controls and **Download handover** for the decision, evidence and audit timeline.
 3. Compare the other outcomes in the **Incident queue**. Filter by area or severity, then export the visible cases. The two previews are read-only.
+
+## Run the autonomous SQL engineer locally
+
+```sh
+npm run engineer:setup
+npm run engineer:auto -- --speedup 10
+npm run engineer:route -- --case suite --trades 2000 --speedup 5 --repeats 7
+```
+
+Follow the printed local dashboard path to watch proposals, retries, reconciliation and rollback checks. Python 3.9+ runs the offline SQLite demo. The separate PostgreSQL runner creates a disposable cluster. Optional OpenAI, Anthropic and Ollama providers can propose restricted SELECT rewrites and index candidates. No changes reach production.
+
+[Setup and controls](database-performance-lab/autonomous/README.md) · [AUD evidence](database-performance-lab/evidence/autonomous/aud.json) · [Portfolio hold](database-performance-lab/evidence/autonomous/portfolio.json) · [30 offline scenarios](database-performance-lab/evidence/autonomous/scores.csv)
+
+Run `npm run engineer:tournament -- --case suite --repeats 3` for the [six-engineer leaderboard](database-performance-lab/autonomous/README.md#six-engineer-tournament). Cloud profiles require explicit live mode. Compare repeated outcomes, latency, cost per pass and verified query speedup.
+
+Run `npm run engineer:compare -- --case suite` for a local comparison dashboard with a standard AUD query, a second query using trade legs and an all-currency hold. The [live comparison guide](database-performance-lab/autonomous/README.md#compare-offline-openai-and-claude) explains how to enable OpenAI and Claude, inspect individual trials and export costs and timing data.
 
 ## Investigate a slow end-of-day report
 
