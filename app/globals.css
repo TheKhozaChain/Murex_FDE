@@ -326,3 +326,14 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .benchmark .levels strong{display:block;margin-top:6px}
 .benchmark .levels small{font-size:.72rem;letter-spacing:.045em}
 .benchmark .levels button[aria-pressed=true],.benchmark .levels button:hover{background:#eff9f6;color:#12594f;border-color:#328777}
+.pilot-scroll{overflow-x:auto}
+.pilot table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums}
+.pilot th,.pilot td{text-align:center;padding:9px 5px;border-bottom:1px solid var(--line)}
+.pilot tr th:first-child{text-align:left}
+.pilot td button{min-width:66px;padding:8px 5px;border-radius:6px;border:1px solid transparent;font-weight:600}
+.pilot .ok{color:#0a5b49;background:#e3f5ef}
+.pilot .miss{color:#932f18;background:#ffede5}
+.pilot td button:hover,.pilot button[aria-pressed=true]{border-color:currentColor;box-shadow:0 0 0 1px currentColor}
+.pilot-detail{border-left:3px solid var(--teal);background:#f5f9f9;margin:16px 0;padding:16px}
+.pilot-detail p{margin:6px 0}
+.pilot a{margin-left:8px}

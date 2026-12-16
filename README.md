@@ -10,7 +10,13 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
-## V4.2 Enterprise benchmark
+## V4.3 Enterprise benchmark and recovery
+
+**18 of 20 first attempts passed.** Sonnet, Astra and Fable passed every task. Mini exceeded the L2 index limit. Opus matched all 336 initial L4 comparisons but ran 12.6% slower than the baseline. Estimated API usage across the pilot was US$0.9724.
+
+[Inspect the original results](data/enterprise-live.json) · [Try the two feedback experiments](database-performance-lab/autonomous/README.md#self-correction)
+
+Each model had one attempt per task, with different effort settings and output limits. The pilot records task outcomes for this configuration. Recovery trials remain separate.
 
 [Explore the four challenges](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [Run locally](database-performance-lab/autonomous/README.md#enterprise-benchmark) · [PostgreSQL evidence](data/enterprise.json)
 

@@ -213,3 +213,27 @@ npm run engineer:enterprise -- --live --attempts 1 --budget-usd 3
 This pilot permits up to 20 generation requests. The ledger reserves estimated costs before requests. A budget stop can leave some models incomplete. The limit applies to estimates, with actual billing determined by the provider. The default profiles use their configured model settings. Use the same token and effort overrides when reproducing a run.
 
 For a larger test choose `--trades 20000 --speedup 50` and recalibrate the references offline before using paid calls. Select one level with `--case l4-sparse`. Increase `--repeats` for repeatability. A single pilot cannot establish model superiority. Inspect trial evidence before attributing a failure to the model. Compare USD per pass within a level, including the cost of failed attempts. Missing usage, an inconsistent baseline or an incomplete level prevents a cost score. A reference miss means the workload needs investigation before drawing conclusions.
+
+## Self-correction
+
+The [first-attempt archive](../../data/enterprise-live.json) contains the 20 cloud trials and four matching local references. The exporter checks each trial hash, workload fingerprint, verdict and metered request against the original local run. Historical results stay fixed. The public dashboard uses the archived numbers only and cannot access credentials or start a generation.
+
+Use the same PostgreSQL lab setup as the enterprise benchmark. Preview without making requests.
+
+```sh
+npm run engineer:recover
+```
+
+To request one paid correction each from Mini on L2 and Opus on L4, run the following locally.
+
+```sh
+npm run engineer:recover -- --live --budget-usd 1
+```
+
+The runner first checks provider access, then recalibrates each reference and checks the original baseline fingerprint on 2,000 trades. A reference miss skips the paid attempt. The requesting model sees the archived synthetic SQL, rejection or timing and available plan. Mini’s rejected index list was not retained. The new proposal must comply with the original index limit. A pass requires the original performance gates, exact financial results, second seed and rollback checks.
+
+Use `--repeats 5` for five independent corrections per failure. Each begins with the same archived feedback. Add `--escalate sonnet` to allow a single fallback per unsuccessful correction for generation, validation or performance failures. The fallback provider receives the original synthetic feedback and the new failure summary. Financial discrepancies and changed baselines stop that chain. API errors and budget stops end the run. The default estimated budget is US$1. Provider billing can differ.
+
+Inspect the printed recovery.json path for original cost, additional cost, attempts and outcomes. A fallback success is recorded separately from a self-correction. Each trial folder holds local evidence. The CI recovery exercise substitutes deterministic responses and never counts as a paid trial.
+
+For a separate scale test use `npm run engineer:enterprise -- --trades 20000 --repeats 5`. Calibrate offline before enabling live mode. A changed population is a new experiment and cannot be credited as recovery on the archived fixture.

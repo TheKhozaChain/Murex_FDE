@@ -58,3 +58,27 @@ test("enterprise reference evidence matches the four index limits and timing gat
     assert.ok(Math.abs(row.baseline/row.ms-row.gain)<0.001);
   }
 });
+
+import pilot from "../../data/enterprise-live.json";
+
+test("V4.3 keeps the 20 model trials separate from reference and recovery runs", () => {
+  const cloud = pilot.rows.filter(r=>r.profile!=="offline");
+  assert.equal(cloud.length,20);
+  assert.equal(cloud.filter(r=>r.passed).length,18);
+  assert.equal(new Set(pilot.rows.map(r=>r.sha256)).size,24);
+  assert.equal(Math.round(cloud.reduce((total,r)=>total+r.usd,0)*1e8),97242525);
+  assert.equal(pilot.usd,0.97242525);
+  for (const r of pilot.rows) {
+    assert.match(r.sha256,/^[0-9a-f]{64}$/);
+    if(r.ms!==null) {
+      assert.equal([...r.samples].sort((a,b)=>a-b)[1],r.ms);
+      assert.ok(Math.abs(r.baseline/r.ms-(r.gain??0))<.001);
+    }
+    if(r.passed) assert.ok(r.checks>0 && (r.gain??0)>=2);
+  }
+  for(const profile of ["offline","sonnet","astra","fable","mini","opus"]){
+    assert.deepEqual(pilot.rows.filter(r=>r.profile===profile).map(r=>r.case),enterprise.results.map(r=>r.case));
+  }
+  assert.deepEqual(cloud.filter(r=>!r.passed).map(r=>[r.profile,r.case,r.ms,r.checks]),
+    [["mini","l2-notional",null,0],["opus","l4-sparse",48.6534,336]]);
+});

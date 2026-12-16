@@ -3,6 +3,7 @@
 import { useState } from "react";
 import evidence from "../../data/sql-tournament.json";
 import replay from "../../data/mini-replay.json";
+import pilot from "../../data/enterprise-live.json";
 import enterprise from "../../data/enterprise.json";
 import repeats from "../../data/sql-repeats.json";
 import { downloadText } from "./CaseOverview";
@@ -26,13 +27,68 @@ const tasks = [
   ["Missing legs","Keep trades with no legs, return a zero count and use trade notional when the first leg is missing."]
 ];
 
+const pilotProfiles = ["sonnet","astra","fable","mini","opus","offline"];
+const pilotGroups = pilotProfiles.map(profile=>{
+  const rows = pilot.rows.filter(r=>r.profile===profile);
+  const passed = rows.filter(r=>r.passed).length;
+  const usd = rows.reduce((sum,r)=>sum+r.usd,0);
+  const seconds=rows.map(r=>r.seconds).sort((a,b)=>a-b);
+  return {profile,rows,passed,usd,median:(seconds[1]+seconds[2])/2};
+});
+
+function PilotPanel(){
+  const [selected,select]=useState("opus");
+  const [level,setLevel]=useState(3);
+  const group=pilotGroups.find(g=>g.profile===selected)!;
+  const trial=group.rows[level];
+  function exportPilot(){
+    const keys=["case","model","passed","failure","baseline","ms","gain","checks","seconds","usd","sha256"] as const;
+    downloadText("enterprise-first-pass.csv",[keys.join(","),...pilot.rows.map(r=>keys.map(k=>r[k]).join(","))].join("\n"));
+  }
+  return <section className="v4-panel pilot">
+    <div className="eyebrow">Enterprise benchmark · PostgreSQL · 2,000 trades</div>
+    <h2>First-attempt results</h2>
+    <div className="v4-strip">
+      <div><small>Model trials passed</small><b>18 / 20</b><span>One proposal per task</span></div>
+      <div><small>Perfect scores</small><b>3 of 5</b><span>Sonnet, Astra and Fable</span></div>
+      <div><small>Lowest cost at 4/4</small><b>$0.0911</b><span>Sonnet · four trials</span></div>
+      <div><small>Total API estimate</small><b>${pilot.usd.toFixed(4)}</b><span>USD · all models</span></div>
+    </div>
+    <p>Select a level result to inspect it. Cells show query speedup against each trial’s baseline. The target was 2× within 2 seconds.</p>
+    <div className="pilot-scroll"><table><thead><tr><th>Engineer</th><th>Passed</th>
+      {tasks.map(([title],i)=><th key={title} title={title}>L{i+1}</th>)}
+      <th>Total USD</th><th>USD / pass</th><th>Median trial</th></tr></thead>
+      <tbody>{pilotGroups.map(g=><tr key={g.profile}>
+        <th scope="row">{g.profile==="offline"?"SQL reference":names[g.profile]}</th>
+        <td>{g.passed}/4</td>
+        {g.rows.map((r,i)=><td key={r.case}><button className={r.passed?"ok":"miss"}
+          aria-pressed={selected===g.profile && i===level}
+          aria-label={r.model+" "+tasks[i][0]+" "+(r.passed?"passed "+r.gain+" times":"failed "+r.failure)}
+          onClick={()=>{select(g.profile);setLevel(i)}}>{r.passed?r.gain?.toFixed(2)+"×":"Failed"}</button></td>)}
+        <td>{g.usd.toFixed(4)}</td><td>{(g.usd/g.passed).toFixed(4)}</td><td>{g.median.toFixed(2)} s</td>
+      </tr>)}</tbody></table></div>
+    <div className="pilot-detail" aria-live="polite">
+      <strong>{selected==="offline"?"SQL reference":names[selected]} · L{level+1} {tasks[level][0]} · {trial.passed?"Passed":trial.failure}</strong>
+      <p>{trial.passed?trial.checks+" exact comparisons passed, followed by a second seed and rollback check.":selected==="mini"?
+      "Mini proposed more than the one allowed index. Validation stopped before execution, so SQL correctness remains unknown.":
+      "Opus matched all 336 initial comparisons but ran 12.6% slower. The plan shows 83 executions of a window aggregation. The second seed and rollback were never reached."}</p>
+      <small>Baseline {trial.baseline.toFixed(2)} ms · Candidate {trial.ms===null?"not run":trial.ms.toFixed(2)+" ms"} · Trial {trial.seconds.toFixed(2)} s · US${trial.usd.toFixed(6)}</small>
+      <details><summary>Timing samples and evidence hash</summary>
+      <p>{trial.samples.length?trial.samples.join(" / ")+" ms":"No candidate samples"}</p><code>{trial.sha256}</code></details>
+    </div>
+    <p>One trial per model and level. Astra and Fable used medium effort with 12,000 output tokens allowed. Others used default effort and a 4,000-token cap. Costs include failed attempts. The reference is excluded from model totals.</p>
+    <p><b>Recovery pending.</b> Mini L2 and Opus L4 are eligible for feedback trials. No recovery results are included in these scores.</p>
+    <button className="secondary" onClick={exportPilot}>Enterprise CSV</button> <a href={files+"#self-correction"}>Recovery methodology</a>
+  </section>;
+}
+
 function EnterprisePanel(){
   const [level,select]=useState(0);
   const r=enterprise.results[level];
   return <section className="v4-panel benchmark">
     <div className="eyebrow">Enterprise benchmark · PostgreSQL · 2,000 trades</div>
     <h2>Four levels of SQL optimisation</h2>
-    <p>Each reference query cleared a 2× target and a 2-second deadline. The five cloud models have yet to run these challenges.</p>
+    <p>Each reference query cleared a 2× target and a 2-second deadline. These separate CI timings illustrate the tasks and are excluded from the live results.</p>
     <div className="levels">{tasks.map(([title],i)=>
       <button key={title} aria-pressed={level===i} onClick={()=>select(i)}>
         <small>LEVEL {i+1} · {enterprise.results[i].cap} NEW {enterprise.results[i].cap===1?"INDEX":"INDEXES"}</small>
@@ -71,10 +127,11 @@ export function EngineerBoard(){
     downloadText("murex-v4-aud.csv",[[...columns,"outcome"].join(","),...rows.map(r=>[...columns.map(k=>r[k]),r.pass?"Ready for review":"Failed validation"].join(","))].join("\n"));
   }
   return <div className="v4">
-    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.2</div>
+    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.3</div>
       <h1>Engineer leaderboard</h1><p>Synthetic reports · PostgreSQL and SQLite</p></div>
       <div className="v4-actions"><button className="secondary" onClick={exportRows}>AUD CSV</button>
-      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise},null,2))}>Evidence JSON</button></div></header>
+      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise,pilot},null,2))}>Evidence JSON</button></div></header>
+    <PilotPanel/>
     <EnterprisePanel/>
     <h2 style={{marginTop:32}}>Historical AUD tournament</h2>
     <p>PostgreSQL · 20,000 synthetic trades · 30 November 2026</p>
