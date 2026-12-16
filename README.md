@@ -10,6 +10,12 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
+## V5 Datamart incident engineer
+
+[Open the overnight shift](https://murex-fde-workbench.thekhoza.chatgpt.site/#datamart) · [Six scenarios and walkthrough](docs/datamart.md)
+
+A 07:00 risk report is missing 18 trades. Trace the failed partition, inspect the affected keys, approve a scoped recovery and reconcile the result before releasing the simulation. Try the offsetting breaks case to see how a balanced total can hide two incorrect trades. The recovery regression case demonstrates automatic rollback on a one-cent error.
+
 ## V4.3 Enterprise benchmark and recovery
 
 **18 of 20 first attempts passed.** Sonnet, Astra and Fable passed every task. Mini exceeded the L2 index limit. Opus matched all 336 initial L4 comparisons but ran 12.6% slower than the baseline. Estimated API usage across the pilot was US$0.9724.
