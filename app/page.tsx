@@ -8,6 +8,7 @@ import { projectedValue } from "../src/evaluation/value-model";
 import { caseState } from "../src/investigation/case-summary";
 import { downloadText } from "./components/CaseOverview";
 import { Datamart } from "./components/Datamart";
+import { BenchmarkReport } from "./components/BenchmarkReport";
 import { EngineerBoard } from "./components/EngineerBoard";
 import { SqlEngineer } from "./components/SqlEngineer";
 import { PlanInspector } from "./components/PlanInspector";
@@ -16,13 +17,14 @@ import { ExecutableEvaluation } from "./components/ExecutableEvaluation";
 import { ExecutableInvestigation } from "./components/ExecutableInvestigation";
 import { ExecutableObservability } from "./components/ExecutableObservability";
 
-type View = "datamart" | "leaderboard" | "engineer" | "plans" | "lab" | "investigate" | "queue" | "discover" | "diagnose" | "evaluate" | "observe" | "govern" | "value" | "report" | "architecture" | "demo";
+type View = "benchmark" | "datamart" | "leaderboard" | "engineer" | "plans" | "lab" | "investigate" | "queue" | "discover" | "diagnose" | "evaluate" | "observe" | "govern" | "value" | "report" | "architecture" | "demo";
 
 
 const nav: { label: string; view: View; kicker: string }[] = [
   { label: "Investigation workspace", view: "investigate", kicker: "Deploy" },
   { label: "Datamart incidents", view: "datamart", kicker: "Deploy" },
   { label: "Incident queue", view: "queue", kicker: "Deploy" },
+  { label: "AI benchmark report", view: "benchmark", kicker: "Deploy" },
   { label: "Engineer leaderboard", view: "leaderboard", kicker: "Deploy" },
   { label: "SQL engineer", view: "engineer", kicker: "Deploy" },
   { label: "SQL plan analyser", view: "plans", kicker: "Deploy" },
@@ -215,9 +217,10 @@ export default function Home() {
   }
   return <div className="app-shell"><aside className="sidebar"><div className="brand"><div>HV</div><span><strong>Murex FDE</strong><small>WORKBENCH</small></span></div><div className="bank"><span>FICTIONAL CLIENT</span><strong>HarbourView Bank</strong><small>Capital Markets · Sydney</small></div><select aria-label="Navigate workbench" className="mobile-nav" value={view} onChange={e => navigate(e.target.value as View)}>
     {nav.map(n => <option key={n.view} value={n.view}>{n.label}</option>)}
-  </select><nav>{Object.entries(grouped).map(([group,items]) => <div key={group}><span>{group}</span>{items.map(n => <button key={n.view} className={view === n.view ? "active" : ""} aria-current={view === n.view ? "page" : undefined} onClick={() => navigate(n.view)}><i>{({datamart:"▦",leaderboard:"▤",engineer:"◇",plans:"⌕",lab:"▥",investigate:"⌁",queue:"≡",discover:"⌘",diagnose:"◫",evaluate:"✓",observe:"⌁",govern:"◇",value:"↗",report:"▤",architecture:"⌗",demo:"▷"} as Record<View,string>)[n.view]}</i>{n.label}</button>)}</div>)}</nav><div className="sidebar-foot"><span>DEMO ENVIRONMENT</span><div><i></i> Mock incident AI · Local data</div><small>No production connectivity</small></div></aside><main><div className="topbar"><div className="breadcrumb"><span>HarbourView Bank</span><b>/</b><strong>{nav.find(n => n.view === view)?.label}</strong></div><div className="top-actions"><CaseFilm /><a className="source-link" href="https://github.com/TheKhozaChain/Murex_FDE" target="_blank" rel="noreferrer">View source ↗</a><button className="tour-link" onClick={() => navigate("demo")}>Guided tour →</button><div className="user">SL</div></div></div><div className="page">
+  </select><nav>{Object.entries(grouped).map(([group,items]) => <div key={group}><span>{group}</span>{items.map(n => <button key={n.view} className={view === n.view ? "active" : ""} aria-current={view === n.view ? "page" : undefined} onClick={() => navigate(n.view)}><i>{({benchmark:"▥",datamart:"▦",leaderboard:"▤",engineer:"◇",plans:"⌕",lab:"▥",investigate:"⌁",queue:"≡",discover:"⌘",diagnose:"◫",evaluate:"✓",observe:"⌁",govern:"◇",value:"↗",report:"▤",architecture:"⌗",demo:"▷"} as Record<View,string>)[n.view]}</i>{n.label}</button>)}</div>)}</nav><div className="sidebar-foot"><span>DEMO ENVIRONMENT</span><div><i></i> Mock incident AI · Local data</div><small>No production connectivity</small></div></aside><main><div className="topbar"><div className="breadcrumb"><span>HarbourView Bank</span><b>/</b><strong>{nav.find(n => n.view === view)?.label}</strong></div><div className="top-actions"><CaseFilm /><a className="source-link" href="https://github.com/TheKhozaChain/Murex_FDE" target="_blank" rel="noreferrer">View source ↗</a><button className="tour-link" onClick={() => navigate("demo")}>Guided tour →</button><div className="user">SL</div></div></div><div className="page">
     {view === "investigate" && (executableIds.has(incident.id) ? <ExecutableInvestigation key={incident.id} incident={incident} selectIncident={setIncident} /> : <Preview incident={incident} open={open} />)}
     <div hidden={view !== "datamart"}><Datamart /></div>
+    {view === "benchmark" && <BenchmarkReport />}
     {view === "leaderboard" && <EngineerBoard />}
     {view === "engineer" && <SqlEngineer />}
     {view === "plans" && <PlanInspector />}

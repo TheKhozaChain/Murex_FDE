@@ -48,7 +48,7 @@ function PilotPanel(){
   }
   return <section className="v4-panel pilot">
     <div className="eyebrow">Enterprise benchmark · PostgreSQL · 2,000 trades</div>
-    <h2>First-attempt results</h2>
+    <h2>First-attempt results</h2><p><a href="#benchmark">Read the AI Engineering Benchmark Report →</a></p>
     <div className="v4-strip">
       <div><small>Model trials passed</small><b>18 / 20</b><span>One proposal per task</span></div>
       <div><small>Perfect scores</small><b>3 of 5</b><span>Sonnet, Astra and Fable</span></div>

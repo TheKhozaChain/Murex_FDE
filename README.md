@@ -10,6 +10,12 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 > All institutions, positions, guidance and actions are synthetic. A deterministic mock provider drafts the assessment. The workbench has no connection to a bank or production Murex environment.
 
+## AI Engineering Benchmark Report
+
+[Read the report on GitHub](docs/engineering-benchmark.md) · [Explore the interactive charts](https://murex-fde-workbench.thekhoza.chatgpt.site/#benchmark)
+
+Five models tackled four PostgreSQL reporting tasks. Three passed all four at first attempt. Compare query speed, cost per pass and the two feedback trials, including the unresolved failure.
+
 ## V5 Datamart incident engineer
 
 [Open the overnight shift](https://murex-fde-workbench.thekhoza.chatgpt.site/#datamart) · [Six scenarios and walkthrough](docs/datamart.md)
