@@ -43,3 +43,8 @@ jobs:
           assert {s['currency']: s['status'] for s in states} == {'AUD':'REVIEW', 'ALL':'HOLD'}
           assert any(any(s['baseline']['delta_counts_and_cents'].values()) for s in states if s['currency']=='ALL')
           PY
+      - name: Replay historical Mini SQL without provider access
+        if: github.ref == 'refs/heads/release/v4-1-mini-replay'
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          python database-performance-lab/autonomous/replay_mini.py
