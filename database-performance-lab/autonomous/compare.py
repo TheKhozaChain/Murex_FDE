@@ -11,7 +11,7 @@ import sys
 import urllib.error
 from uuid import uuid4
 
-from enterprise import LEVELS
+from enterprise import LEVELS, breakdown
 from preflight import check_access
 from routing import history, priority, next_action, interval
 from tournament import BudgetStop, Ledger, PROFILES, standings
@@ -188,7 +188,23 @@ def publish(folder, data):
     rows = data['rows']
     for row in rows:
         row['failure_category'] = failure_category(row)
-    board = standings(rows)
+    panel = ''
+    enterprise = bool(rows and rows[0]['case'] in LEVELS)
+    if enterprise:
+        data['levels'] = breakdown(rows)
+        cells = ''
+        for level in data['levels']:
+            cost = level['usd_per_pass']
+            rate = f"{level['passed']}/{level['planned']}" if level['complete'] else 'Pending'
+            reasons = ', '.join(level['failures']) or '—'
+            cells += (f"<tr><td>{level['case']} · {level['cap']} allowed</td><td>{level['profile']}</td>"
+                      f"<td>{level['completed']}/{level['planned']}</td><td>{rate}</td>"
+                      f"<td>{cost if cost is not None else '—'}</td><td>{reasons}</td></tr>")
+        panel = ('<h2>Enterprise benchmark</h2><p>Offline SQL verifies feasibility and is excluded from model rankings. '
+                 'Review failed attempts before attributing a failure to a model.</p><section><table><thead><tr>'
+                 '<th>Level · indexes</th><th>Profile</th><th>Complete</th><th>Passed</th>'
+                 '<th>USD per pass</th><th>Failure categories</th></tr></thead><tbody>'+cells+'</tbody></table></section>')
+    board = standings([r for r in rows if not enterprise or r['profile']!='offline'])
     data['leaderboard'] = board
     for rank in board:
         for case in {r['case'] for r in rows}:
@@ -253,7 +269,7 @@ def publish(folder, data):
     <header>MUREX FDE &nbsp; / &nbsp; SYNTHETIC SQL LAB</header><h1>{data['status']}</h1>
     <p>{data['engine']} · {data['trades']:,} trades · {data['samples']} samples per trial ·
     Target {data['speedup']}× and ≤ {data['target_ms']} ms · Up to {data['attempt_limit']} proposals</p>
-    <ol>{route_html}</ol><h2>Leaderboard</h2>
+    <ol>{route_html}</ol>{panel}<h2>Leaderboard</h2>
     <small>95% bootstrap intervals appear below a model after five successful repeats of a case.</small>
     <p>{sum(r['eligible'] for r in board)} of {len(board)} engineers completed all matched trials.
     Skipped providers have no score.</p>

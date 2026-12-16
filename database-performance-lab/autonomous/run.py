@@ -11,7 +11,7 @@ import sys
 import time
 from uuid import uuid4
 
-from enterprise import LEVELS, source, perturb, reference, enforce
+from enterprise import LEVELS, source, perturb, reference as reference_sql, enforce
 from lab import SCOPES, ROOT, cluster, controls, experiment, measure, reconcile, report, seed
 from proposals import OutputLimit, propose, compile_change, validate
 
@@ -116,7 +116,7 @@ def investigate(args, folder, advisor=propose):
                 try:
                     started = time.monotonic()
                     try:
-                        proposal=(reference(original) if case in LEVELS and args.provider=='offline' and advisor is propose
+                        proposal=(reference_sql(original) if case in LEVELS and args.provider=='offline' and advisor is propose
                                   else advisor(args,context,state['tokens']))
                     finally:
                         item['proposal_seconds']=round(time.monotonic()-started,4)

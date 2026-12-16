@@ -52,3 +52,19 @@ def reference(sql):
 def enforce(proposal, limit):
     if isinstance(proposal, dict) and isinstance(proposal.get('indexes'), list) and len(proposal['indexes']) > limit:
         raise ValueError(f'Workload allows at most {limit} new indexes')
+
+
+def breakdown(rows):
+    """Summarize matched trials per workload. Unfinished trials cannot win on cost."""
+    records = []
+    for case, profile in dict.fromkeys((r['case'],r['profile']) for r in rows):
+        group = [r for r in rows if r['case']==case and r['profile']==profile]
+        done = [r for r in group if r['status'] in ('REVIEW','HOLD')]
+        passed = sum(r['verdict']=='PASS' for r in done)
+        complete = len(done)==len(group) and all(r.get('detail')!='Inconsistent baseline' for r in group)
+        priced = complete and passed and all(r.get('usd') is not None for r in done)
+        records.append(dict(case=case, profile=profile, cap=LEVELS[case][-1], planned=len(group),
+                            completed=len(done), passed=passed, complete=complete,
+                            usd_per_pass=round(sum(r['usd'] for r in done)/passed,6) if priced else None,
+                            failures=sorted({r['failure_category'] for r in group if r.get('failure_category')})))
+    return records
