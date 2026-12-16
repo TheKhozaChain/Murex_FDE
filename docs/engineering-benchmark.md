@@ -2,7 +2,7 @@
 
 **16 December 2026 · Murex FDE Workbench · V4.3 pilot**
 
-[Interactive charts and printable report](https://murex-fde-workbench.thekhoza.chatgpt.site/#benchmark) · [Inspect individual trials](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [First-attempt data](../data/enterprise-live.json) · [Recovery data](../data/enterprise-recovery.json)
+[Executive report (PDF, 3 pages)](../public/reports/AI-Engineering-Benchmark.pdf) · [Interactive charts and printable report](https://murex-fde-workbench.thekhoza.chatgpt.site/#benchmark) · [Inspect individual trials](https://murex-fde-workbench.thekhoza.chatgpt.site/#leaderboard) · [First-attempt data](../data/enterprise-live.json) · [Recovery data](../data/enterprise-recovery.json)
 
 ## Decision summary
 

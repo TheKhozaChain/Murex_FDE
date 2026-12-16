@@ -1,4 +1,5 @@
 "use client";
+import {ExecutiveDownload} from "./ExecutiveDownload";
 import {useState} from "react";
 import {models, results, workloads, monthlyCost} from "../../src/evaluation/engineering-benchmark";
 import {downloadText} from "./CaseOverview";
@@ -19,7 +20,7 @@ export function BenchmarkReport(){
   }
   return <article className="study">
     <header className="page-head"><div><div className="eyebrow">Research · 16 December 2026 · V4.3</div><h1>AI Engineering Benchmark Report</h1></div>
-      <div className="head-actions"><button className="secondary" onClick={exportCsv}>Export CSV</button><button className="primary" onClick={()=>window.print()}>Print / PDF</button></div></header>
+      <div className="head-actions"><ExecutiveDownload/><button className="secondary" onClick={exportCsv}>Export CSV</button><button className="secondary" onClick={()=>window.print()}>Print page</button></div></header>
     <section className="study-lead">
       <div>PostgreSQL · Synthetic trading data · 2,000 trades</div>
       <h2>Three models passed every task. The cheapest of those cost nine cents.</h2>

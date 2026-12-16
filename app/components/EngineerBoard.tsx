@@ -1,4 +1,5 @@
 "use client";
+import {ExecutiveDownload} from "./ExecutiveDownload";
 
 import { useState } from "react";
 import evidence from "../../data/sql-tournament.json";
@@ -150,8 +151,8 @@ export function EngineerBoard(){
   return <div className="v4">
     <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.3</div>
       <h1>Engineer leaderboard</h1><p>Synthetic reports · PostgreSQL and SQLite</p></div>
-      <div className="v4-actions"><button className="secondary" onClick={exportRows}>AUD CSV</button>
-      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise,pilot,recovery},null,2))}>Evidence JSON</button></div></header>
+      <div className="v4-actions"><ExecutiveDownload/><button className="secondary" onClick={exportRows}>AUD CSV</button>
+      <button className="secondary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise,pilot,recovery},null,2))}>Evidence JSON</button></div></header>
     <PilotPanel/>
     <EnterprisePanel/>
     <h2 style={{marginTop:32}}>Historical AUD tournament</h2>
