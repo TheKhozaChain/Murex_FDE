@@ -166,3 +166,19 @@ npm run engineer:eval -- --speedup 10
 ```
 
 The [recorded suite](../evidence/autonomous/scores.csv) crosses five instrument scopes, three dates and two currency scopes on 30 distinct 2,000-trade seeds. The frozen expectations are 15 AUD reviews and 15 portfolio holds. They exercise a single report family. Score each hold only when an actual baseline discrepancy exists. Speedup describes the fastest measured candidate, including held trials. The suite defaults to offline. Passing a live provider explicitly can generate up to 150 model requests.
+
+## V4.1 failure analysis
+
+The trial CSV, JSON and HTML show the failure category and underlying reason. A deliberate portfolio hold that matches the expected controls passes. A provider outage or exhausted budget says nothing about SQL quality. The category describes the final attempt. Inspect the trial evidence for earlier attempts.
+
+### Replay the archived Mini trial
+
+With the PostgreSQL lab prerequisites and SQL parser installed, run from the repository root.
+
+```sh
+python3 database-performance-lab/autonomous/replay_mini.py
+```
+
+The [original trial](../../data/sql-tournament.json) failed validation on all three attempts. The old validator rejected the names `latest_v` and `latest`. Each [saved SQL statement](mini/) is replayed independently with 20,000 synthetic trades, seed 42 and a matching baseline row hash. The thresholds are 50× and 2,000 ms. Only candidates that meet both thresholds and reconcile advance to seed 43 and the rollback check.
+
+The old evidence retained SQL previews under the 9,000-character cap but no index specifications. The replay adds no indexes and makes no generation calls. Use the per-attempt medians relative to their own baselines. The runner hardware differs from the original tournament. [Replay evidence](../../data/mini-replay.json) stays separate from historical rankings.

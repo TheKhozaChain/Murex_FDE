@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+  workflow_dispatch:
   pull_request:
 jobs:
   verify:
@@ -44,7 +45,7 @@ jobs:
           assert any(any(s['baseline']['delta_counts_and_cents'].values()) for s in states if s['currency']=='ALL')
           PY
       - name: Replay historical Mini SQL without provider access
-        if: github.ref == 'refs/heads/release/v4-1-mini-replay'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           python database-performance-lab/autonomous/replay_mini.py

@@ -104,7 +104,7 @@ def investigate(args, folder, advisor=propose):
             seen = {(original,())}
             for attempt in range(1,args.attempts+1):
                 update(f'Generating proposal {attempt}')
-                item=dict(id=attempt,result='Pending')
+                item=dict(id=attempt,result='Pending',stage='SQL generation')
                 state['attempts'].append(item)
                 try:
                     started = time.monotonic()
@@ -116,6 +116,7 @@ def investigate(args, folder, advisor=propose):
                         state['attempts'].pop()
                         break
                     try:
+                        item['stage']='SQL validation'
                         sql,ddl,undo = compile_change(proposal,original)
                     except ValueError:
                         # Retain bounded diagnostic text only. Never export it as an executable script.
@@ -127,12 +128,14 @@ def investigate(args, folder, advisor=propose):
                     if identity in seen:
                         raise ValueError('Duplicate candidate')
                     seen.add(identity)
+                    item['stage']='Database execution'
                     update(f'Benchmarking proposal {attempt}')
                     with experiment(db,ddl,args.timeout_ms) as query:
                         current,samples,columns,results = measure(query,sql,lite,args.samples)
                     ms=median(samples)
                     speed=median(times)/max(ms,0.0001)
                     item.update(plan=current,samples_ms=samples,median_ms=ms,speedup=round(speed,3))
+                    item['stage']='Financial reconciliation'
                     _,residual = reconcile(columns,results,totals,lite,base)
                     item.update(comparisons=len(base)*7,delta_counts_and_cents=residual)
                     if any(delta.values()) or any(residual.values()):
@@ -157,6 +160,7 @@ def investigate(args, folder, advisor=propose):
                             reconcile(c,r,checks,lite,reference)
                             if any(drift.values()):
                                 raise ValueError('Independent regression totals differ')
+                            item['stage']='Rollback'
                             cur=fresh.cursor()
                             for statement in ddl+undo:
                                 cur.execute(statement)

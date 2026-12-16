@@ -318,3 +318,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .v4-panel video {width:100%;max-width:900px;display:block;border-radius:8px}
 @media(max-width:1120px){.v4-strip{grid-template-columns:repeat(2,1fr);row-gap:18px}.v4-layout{display:block}}
 @media(max-width:540px){.v4-strip,.v4-panel{padding:14px}.v4-strip>div{padding:0 6px}.v4-row{padding:12px 4px;gap:4px;font-size:.86rem}.v4-strip b{font-size:1.12rem}}
+.v4-replay {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.v4-replay>div {padding:16px;background:#eff9f6;border-radius:10px;color:#164c47;overflow-wrap:anywhere}
+.v4-replay strong {display:block;font-size:1.35rem;margin:6px 0;font-variant-numeric:tabular-nums}

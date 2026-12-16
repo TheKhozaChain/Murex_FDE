@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import evidence from "../../data/sql-tournament.json";
+import replay from "../../data/mini-replay.json";
 import repeats from "../../data/sql-repeats.json";
 import { downloadText } from "./CaseOverview";
 
@@ -33,13 +34,13 @@ export function EngineerBoard(){
     .sort((a,b)=>a.usd-b.usd || a.seconds-b.seconds);
   const chosen=eligible[0];
   function exportRows(){
-    downloadText("murex-v4-aud.csv",[columns.join(","),...rows.map(r=>columns.map(k=>r[k]).join(","))].join("\n"));
+    downloadText("murex-v4-aud.csv",[[...columns,"outcome"].join(","),...rows.map(r=>[...columns.map(k=>r[k]),r.pass?"Ready for review":"Failed validation"].join(","))].join("\n"));
   }
   return <div className="v4">
-    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4</div>
+    <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.1</div>
       <h1>Engineer leaderboard</h1><p>PostgreSQL · 20,000 synthetic trades · AUD report · 30 November 2026</p></div>
       <div className="v4-actions"><button className="secondary" onClick={exportRows}>Export CSV</button>
-      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats},null,2))}>Evidence JSON</button></div></header>
+      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay},null,2))}>Evidence JSON</button></div></header>
     <div className="v4-strip"><div><small>Fastest query</small><b>4.41 ms</b><span>Offline rules · two indexes</span></div>
       <div><small>Fastest cloud query</small><b>4.75 ms</b><span>Fable · three indexes and rewrite</span></div>
       <div><small>Lowest cloud cost to pass</small><b>$0.0166</b><span>Astra · original SQL preserved</span></div>
@@ -52,20 +53,32 @@ export function EngineerBoard(){
         <p>Bar length shows {measures[measure].toLowerCase()}. {measure==="gain"?"Higher":"Lower"} is better. Select a row to inspect it.</p>
         {rows.map((r,i)=><button key={r.profile} aria-pressed={active.profile===r.profile} className="v4-row" onClick={()=>setPick(r.profile)}>
           <span>{r.pass?i+1:"–"}</span><span><strong>{names[r.profile]}</strong>
-          {r.pass?<i><span style={{width:Math.max(1,(r[measure]??0)*100/max)+"%"}}/></i>:<small>Rejected before execution</small>}</span>
-          <b>{r.pass?pretty(r,measure):"Hold"}</b></button>)}
+          {r.pass?<i><span style={{width:Math.max(1,(r[measure]??0)*100/max)+"%"}}/></i>:<small>Failed validation · replay passed 3/3</small>}</span>
+          <b>{r.pass?pretty(r,measure):"—"}</b></button>)}
         <p>Two sessions used identical baseline rows and controls. Each entry shows one trial. The three query samples per trial overlap for the top three, so their ordering may change.</p>
       </section>
       <section aria-live="polite" className="v4-panel">
-        <div className="eyebrow">Session {active.session} · {active.pass?"Ready for review":"Held"}</div>
+        <div className="eyebrow">Session {active.session} · {active.pass?"Ready for review":"Failed validation"}</div>
         <h2>{names[active.profile]}</h2>
-        <p>{!active.pass?"The earlier parser rejected descriptive aliases. No query ran. V4 accepts those structures, but this historical result stays unscored.":active.rewrite?"Rewrote the query and added indexes.":"Preserved the original query and added indexes."}</p>
-        <dl>{Object.entries({"Baseline":active.baseline.toFixed(2)+" ms","Median query":active.pass?pretty(active,"ms"):"Unmeasured","Speedup":active.pass?pretty(active,"gain"):"Unmeasured","Investigation":pretty(active,"seconds"),"Proposal time":active.proposal.toFixed(3)+" s","Estimated API cost":"US$"+active.usd.toFixed(6),"Tokens":active.tokens.toLocaleString("en-US"),"Attempts":active.attempts,"Second seed + rollback":active.rollback?"Passed":"Not reached"}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p>{!active.pass?"The original validator rejected the names latest_v and latest. None of the three candidates ran in that trial. See the separate PostgreSQL replay below.":active.rewrite?"Rewrote the query and added indexes.":"Preserved the original query and added indexes."}</p>
+        <dl>{Object.entries({"Baseline":active.baseline.toFixed(2)+" ms","Median query":active.pass?pretty(active,"ms"):"—","Speedup":active.pass?pretty(active,"gain"):"—","Investigation":pretty(active,"seconds"),"Proposal time":active.proposal.toFixed(3)+" s","Estimated API cost":"US$"+active.usd.toFixed(6),"Tokens":active.tokens.toLocaleString("en-US"),"Attempts":active.attempts,"Second seed + rollback":active.rollback?"Passed":"Not reached"}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <details><summary>Samples, indexes and evidence hash</summary>
           <p>{active.samples.length?active.samples.join(" / ")+" ms":"No samples"}</p>
           {active.indexes.map(sql=><code key={sql}>{sql}</code>)}<small>SHA-256</small><code>{active.sha256}</code></details>
       </section>
     </div>
+    <section className="v4-panel">
+      <div className="eyebrow">Failure analysis · GPT-5.4 mini</div>
+      <h2>Original validation failed. All three SQL replays passed.</h2>
+      <p>The original validator blocked the names <code style={{display:"inline"}}>latest_v</code> and <code style={{display:"inline"}}>latest</code> before execution. With the updated parser, every saved query matched all 504 comparisons, beat the 50× target and passed the second seed and rollback checks.</p>
+      <div className="v4-replay">{replay.attempts.map(r=><div key={r.attempt}>
+        <small>Attempt {r.attempt} · {r.passed?"Passed":"Failed"}</small>
+        <strong>{r.gain.toFixed(1)}× faster</strong>
+        <span>{r.baseline.toFixed(1)} → {r.ms.toFixed(2)} ms</span>
+        <details><summary>Three samples</summary>{r.samples.join(" / ")} ms</details>
+      </div>)}</div>
+      <p>Only SQL was saved. We added no indexes and made no new model calls. The replay used a different machine, so its timings stay outside the original rankings. <a href={replay.source}>View the PostgreSQL run</a></p>
+    </section>
     <section className="v4-panel">
       <div className="eyebrow">What if · recorded results only</div><h2>Routing and operational impact</h2>
       <p>Explore the lowest-cost passing strategy under a query deadline. This browser replay sends no requests. The local router can test new proposals when the offline engineer misses a target.</p>

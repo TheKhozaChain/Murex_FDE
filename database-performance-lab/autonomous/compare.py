@@ -125,6 +125,25 @@ def fingerprint(state):
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
 
+def failure_category(row):
+    if row.get('verdict') == 'PASS':
+        return None
+    status = row['status']
+    if status == 'Budget stop' or row.get('detail') == 'Budget closed':
+        return 'Budget exhausted'
+    if status == 'Error':
+        return 'API or infrastructure'
+    if row.get('verdict') != 'FAIL':
+        return None
+    if row.get('detail') in ('Inconsistent baseline', 'Existing control mismatch'):
+        return 'Baseline controls'
+    if row.get('detail') == 'Performance target missed':
+        return 'Performance target missed'
+    if status == 'REVIEW':
+        return 'Evidence verification'
+    return row.get('stage') or 'SQL generation'
+
+
 def score(state, expected):
     base = state['baseline']
     attempts = state['attempts']
@@ -143,7 +162,7 @@ def score(state, expected):
     passed = bool(valid and result == expected)
     tokens = state['tokens']
     priced = state['provider'] == 'offline' or (tokens['input'] and tokens['output'])
-    return dict(status=result, verdict='PASS' if passed else 'FAIL',
+    return dict(status=result, stage=last.get('stage'), verdict='PASS' if passed else 'FAIL',
                 decision_correct=result == expected, fingerprint=fingerprint(state),
                 attempts=len(attempts), exact_trials=sum('comparisons' in a for a in attempts),
                 baseline_ms=base['median_ms'], candidate_ms=last.get('median_ms'),
@@ -156,6 +175,8 @@ def score(state, expected):
 
 def publish(folder, data):
     rows = data['rows']
+    for row in rows:
+        row['failure_category'] = failure_category(row)
     board = standings(rows)
     data['leaderboard'] = board
     for rank in board:
@@ -204,7 +225,7 @@ def publish(folder, data):
             label = f'<a href="{row["path"]}/index.html">{label}</a>'
         table += f"""<tr><td><b>{label}</b><small>{field('model')} · Trial {field('repeat')}</small><small>{field('effort')} · {field('max_output',' tokens')}</small></td>
         <td>{field('case')}<small>Expected {field('expected')}</small></td>
-        <td class="{row['verdict']}">{field('status')} · {field('verdict')}<small>{field('detail')}</small></td>
+        <td class="{row['verdict']}">{field('status')} · {field('verdict')}<small>{field('failure_category') if row['failure_category'] else ''}</small><small>{field('detail')}</small></td>
         <td>{field('exact_trials')} / {field('attempts')}</td>
         <td>{field('baseline_ms')} → {field('candidate_ms')}<small>{field('speedup','×')}</small></td>
         <td>{field('elapsed_s',' s')}<small>Proposal {field('proposal_s',' s')}</small></td>

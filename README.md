@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 [![Watch the SQL benchmark demonstration](public/media/sql-v4.png)](https://murex-fde-workbench.thekhoza.chatgpt.site/media/sql-v4.mp4)
 
-Compare five verified PostgreSQL candidates and one held proposal. Inspect exact results, index changes, API costs and separate offline repeat measurements.
+Five candidates passed the original PostgreSQL trial. GPT-5.4 Mini failed validation, then all three archived queries passed a separate [SQL-only replay](database-performance-lab/autonomous/README.md#v41-failure-analysis) at 133–139× speedup. Inspect exact results, index changes, API costs and separate offline repeat measurements.
 
 ## Try the workflow
 

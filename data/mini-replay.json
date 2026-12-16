@@ -1,0 +1,58 @@
+{
+  "source": "https://github.com/TheKhozaChain/Murex_FDE/actions/runs/49725140285/job/153177741473",
+  "originalEvidence": "4ddf6a04da24aa1ba7306fbd1142e77d63d3a56bc54264df4b047fee7cf6b679",
+  "engine": "postgres",
+  "trades": 20000,
+  "seeds": [
+    42,
+    43
+  ],
+  "addedIndexes": 0,
+  "attempts": [
+    {
+      "attempt": 1,
+      "sqlHash": "840d24e46a1bb4a762d1e7ee5053da42fc2939c0843ca313c81c5eaee9e17372",
+      "baseline": 4634.8006,
+      "samples": [
+        34.4355,
+        33.4053,
+        32.9992
+      ],
+      "ms": 33.4053,
+      "gain": 138.744,
+      "comparisons": 504,
+      "detail": "Ready for human review",
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "sqlHash": "413644f9d573023ea0f9136a51f81b3e5a17cece18505a71440c68f984f582c6",
+      "baseline": 4547.9364,
+      "samples": [
+        34.67,
+        33.8219,
+        32.9961
+      ],
+      "ms": 33.8219,
+      "gain": 134.467,
+      "comparisons": 504,
+      "detail": "Ready for human review",
+      "passed": true
+    },
+    {
+      "attempt": 3,
+      "sqlHash": "cb7fc2d8146dd858e7de571d7b6eb49161e18ff65f9c26720b459927f1b53b8a",
+      "baseline": 4517.7335,
+      "samples": [
+        35.1528,
+        33.9055,
+        33.7372
+      ],
+      "ms": 33.9055,
+      "gain": 133.245,
+      "comparisons": 504,
+      "detail": "Ready for human review",
+      "passed": true
+    }
+  ]
+}

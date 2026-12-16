@@ -26,3 +26,21 @@ test("repeat summaries preserve the portfolio hold and median per case", () => {
     assert.ok(row.bounds[0] <= row.median && row.median <= row.bounds[1]);
   }
 });
+
+import replay from "../../data/mini-replay.json";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+test("Mini replays stay linked to the failed original and saved SQL", () => {
+  const mini = board.records.find(row => row.profile === "mini");
+  assert.equal(mini?.pass, false);
+  assert.equal(mini?.sha256, replay.originalEvidence);
+  assert.deepEqual(replay.attempts.map(r => r.attempt), [1,2,3]);
+  for (const row of replay.attempts) {
+    const sql = readFileSync(`database-performance-lab/autonomous/mini/${row.attempt}.sql`);
+    assert.equal(createHash("sha256").update(sql).digest("hex"), row.sqlHash);
+    assert.ok(row.passed && row.comparisons === 504 && row.ms <= 2000);
+    assert.equal(row.ms, [...row.samples].sort((a,b) => a-b)[1]);
+    assert.ok(row.gain >= 50 && Math.abs(row.gain - row.baseline / row.ms) < 0.001);
+  }
+});
