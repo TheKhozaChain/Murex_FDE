@@ -337,3 +337,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .pilot-detail{border-left:3px solid var(--teal);background:#f5f9f9;margin:16px 0;padding:16px}
 .pilot-detail p{margin:6px 0}
 .pilot a{margin-left:8px}
+.retry-results{border-top:1px solid var(--line);margin:20px 0 12px;padding-top:18px}
+.retry-results h3{margin:0;font-size:1.2rem}
+.retry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px}
+.retry-grid article{min-width:0;padding:16px;border-radius:10px}
+.retry-grid article p,.retry-grid article small{color:inherit}
+.retry-grid details{font-size:.85rem;margin-top:6px}

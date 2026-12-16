@@ -1,0 +1,44 @@
+{
+  "usd": 0.08943,
+  "sha256": "871cb2b1fd63785efde150724bf46daa34162c6a7973551208671c198e05077c",
+  "rows": [
+    {
+      "case": "l2-notional",
+      "profile": "mini",
+      "passed": false,
+      "detail": "Rejected: Workload allows at most 1 new indexes",
+      "originalSha256": "bc5950578a7df68f5dfe628dc5de9f5c8c3ef60869241bcaa492a307730adebb",
+      "sha256": "cf41a6565ada5f2f4fc2c6f8666ff25e3123b45d35c0001b892605d330151ac8",
+      "referenceSha256": "c94385ca98bed68f78980b9cd77039d66e330be2532beca38bc3aa8b8d37fa2a",
+      "baseline": 16.1955,
+      "ms": null,
+      "samples": [],
+      "gain": null,
+      "checks": 0,
+      "rollback": false,
+      "secondSeed": null,
+      "usd": 0.003846
+    },
+    {
+      "case": "l4-sparse",
+      "profile": "opus",
+      "passed": true,
+      "detail": "Ready for human review",
+      "originalSha256": "1291bbde8600d58e80a288b5dbf642d774f5d8b32afa88035a0271d725b5e67e",
+      "sha256": "1be0059d0a427a33f0ebc19e59ec913caefa6b77c11d5cc12cfaf191413215bd",
+      "referenceSha256": "ddbd03a3df30dab188e51f826889ca3e35b07ea416f3c8c9733220514e50952d",
+      "baseline": 43.11,
+      "ms": 3.151,
+      "samples": [
+        3.7629,
+        3.151,
+        2.8419
+      ],
+      "gain": 13.681,
+      "checks": 336,
+      "rollback": true,
+      "secondSeed": 812,
+      "usd": 0.085584
+    }
+  ]
+}

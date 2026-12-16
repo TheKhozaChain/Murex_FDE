@@ -3,6 +3,7 @@
 import { useState } from "react";
 import evidence from "../../data/sql-tournament.json";
 import replay from "../../data/mini-replay.json";
+import recovery from "../../data/enterprise-recovery.json";
 import pilot from "../../data/enterprise-live.json";
 import enterprise from "../../data/enterprise.json";
 import repeats from "../../data/sql-repeats.json";
@@ -52,7 +53,7 @@ function PilotPanel(){
       <div><small>Model trials passed</small><b>18 / 20</b><span>One proposal per task</span></div>
       <div><small>Perfect scores</small><b>3 of 5</b><span>Sonnet, Astra and Fable</span></div>
       <div><small>Lowest cost at 4/4</small><b>$0.0911</b><span>Sonnet · four trials</span></div>
-      <div><small>Total API estimate</small><b>${pilot.usd.toFixed(4)}</b><span>USD · all models</span></div>
+      <div><small>First-attempt cost</small><b>${pilot.usd.toFixed(4)}</b><span>USD · all models</span></div>
     </div>
     <p>Select a level result to inspect it. Cells show query speedup against each trial’s baseline. The target was 2× within 2 seconds.</p>
     <div className="pilot-scroll"><table><thead><tr><th>Engineer</th><th>Passed</th>
@@ -77,8 +78,28 @@ function PilotPanel(){
       <p>{trial.samples.length?trial.samples.join(" / ")+" ms":"No candidate samples"}</p><code>{trial.sha256}</code></details>
     </div>
     <p>One trial per model and level. Astra and Fable used medium effort with 12,000 output tokens allowed. Others used default effort and a 4,000-token cap. Costs include failed attempts. The reference is excluded from model totals.</p>
-    <p><b>Recovery pending.</b> Mini L2 and Opus L4 are eligible for feedback trials. No recovery results are included in these scores.</p>
-    <button className="secondary" onClick={exportPilot}>Enterprise CSV</button> <a href={files+"#self-correction"}>Recovery methodology</a>
+    <section className="retry-results">
+      <h3>Self-correction · 1 of 2 recovered</h3>
+      <p>Each model received its own failure feedback once. That brought the total to <b>19 of 20 tasks passed</b> after retries. The first-attempt scores above stay unchanged.</p>
+      <div className="retry-grid">{recovery.rows.map(r=>
+        <article key={r.profile} className={r.passed?"ok":"miss"}>
+          <strong>{names[r.profile]} · {r.passed?"L4 · Self-corrected":"L2 · Failed again"}</strong>
+          <p>{r.passed?
+            <>Opus reduced its query time from 48.653 ms on the first attempt to <b>{r.ms} ms</b> on retry. It ran {r.gain}× faster than the retry baseline of {r.baseline} ms. All {r.checks} comparisons, the second seed and rollback passed.</>:
+            <>Mini again exceeded the one-index limit. The validator stopped both attempts before execution. Query speed and financial correctness remain unknown.</>}</p>
+          <small>Retry cost · US${r.usd.toFixed(6)}</small>
+          <details><summary>Retry evidence</summary>
+            <p>{r.samples.length?"Samples in ms · "+r.samples.join(" / "):"No timing samples"} · SHA-256</p>
+            <code>{r.sha256}</code>
+          </details>
+        </article>)}</div>
+      <p>Additional estimated cost <b>US${recovery.usd.toFixed(5)}</b> · Total including retries <b>US${(pilot.usd+recovery.usd).toFixed(5)}</b> · No fallback model used</p>
+      <button className="secondary" onClick={()=>{
+        const keys=["case","profile","passed","detail","baseline","ms","gain","checks","secondSeed","rollback","usd","sha256"] as const;
+        downloadText("enterprise-recovery.csv",[keys.join(","),...recovery.rows.map(r=>keys.map(k=>r[k]).join(","))].join("\n"));
+      }}>Recovery CSV</button>
+    </section>
+    <button className="secondary" onClick={exportPilot}>First-attempt CSV</button> <a href={files+"#self-correction"}>Recovery methodology</a>
   </section>;
 }
 
@@ -130,7 +151,7 @@ export function EngineerBoard(){
     <header className="page-head"><div><div className="eyebrow">SQL engineering · V4.3</div>
       <h1>Engineer leaderboard</h1><p>Synthetic reports · PostgreSQL and SQLite</p></div>
       <div className="v4-actions"><button className="secondary" onClick={exportRows}>AUD CSV</button>
-      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise,pilot},null,2))}>Evidence JSON</button></div></header>
+      <button className="primary" onClick={()=>downloadText("sql-evidence.json",JSON.stringify({evidence,repeats,replay,enterprise,pilot,recovery},null,2))}>Evidence JSON</button></div></header>
     <PilotPanel/>
     <EnterprisePanel/>
     <h2 style={{marginTop:32}}>Historical AUD tournament</h2>

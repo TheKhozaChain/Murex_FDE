@@ -216,7 +216,9 @@ For a larger test choose `--trades 20000 --speedup 50` and recalibrate the refer
 
 ## Self-correction
 
-The [first-attempt archive](../../data/enterprise-live.json) contains the 20 cloud trials and four matching local references. The exporter checks each trial hash, workload fingerprint, verdict and metered request against the original local run. Historical results stay fixed. The public dashboard uses the archived numbers only and cannot access credentials or start a generation.
+The [two live retries](../../data/enterprise-recovery.json) link to their original attempts by SHA-256. Opus passed all 336 initial comparisons and the second-seed and rollback checks. Mini exceeded the index cap again. One of two failed tasks recovered without escalation. The archive exporter checks each reference and retry against its original workload fingerprint and reconciles the two metered requests. The dashboard keeps the original scores and reports retry costs separately.
+
+The [first-attempt archive](../../data/enterprise-live.json) contains the 20 cloud trials and four matching local references. The exporter checks each trial hash, workload fingerprint, verdict and metered request against the original local run. Historical results stay fixed. The public dashboard uses the archived first attempts and retries only and cannot access credentials or start a generation.
 
 Use the same PostgreSQL lab setup as the enterprise benchmark. Preview without making requests.
 

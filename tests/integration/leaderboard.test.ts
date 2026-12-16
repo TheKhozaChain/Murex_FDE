@@ -82,3 +82,21 @@ test("V4.3 keeps the 20 model trials separate from reference and recovery runs",
   assert.deepEqual(cloud.filter(r=>!r.passed).map(r=>[r.profile,r.case,r.ms,r.checks]),
     [["mini","l2-notional",null,0],["opus","l4-sparse",48.6534,336]]);
 });
+
+import recovery from "../../data/enterprise-recovery.json";
+
+test("live feedback retries link to both original failures and preserve first-pass scores", () => {
+  const failed=pilot.rows.filter(r=>!r.passed);
+  assert.deepEqual(recovery.rows.map(r=>r.originalSha256),failed.map(r=>r.sha256));
+  const [mini,opus]=recovery.rows;
+  assert.equal(mini.profile,"mini");
+  assert.match(mini.detail,/at most 1 new index/);
+  assert.ok(!mini.passed && mini.ms===null && mini.samples.length===0 && mini.checks===0);
+  assert.equal(opus.profile,"opus");
+  assert.ok(opus.passed && opus.rollback && opus.secondSeed===812 && opus.checks===336);
+  assert.equal(opus.ms,[...opus.samples].sort((a,b)=>a-b)[1]);
+  assert.equal(Number((opus.baseline/opus.ms!).toFixed(3)),opus.gain);
+  assert.equal(Math.round((mini.usd+opus.usd)*1e6),89430);
+  assert.equal(recovery.usd,0.08943);
+  assert.equal((pilot.usd+recovery.usd).toFixed(5),"1.06186");
+});

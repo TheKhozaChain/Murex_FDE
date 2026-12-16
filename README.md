@@ -14,6 +14,8 @@ https://github.com/user-attachments/assets/f3958d04-0292-40c7-9381-31637263bf38
 
 **18 of 20 first attempts passed.** Sonnet, Astra and Fable passed every task. Mini exceeded the L2 index limit. Opus matched all 336 initial L4 comparisons but ran 12.6% slower than the baseline. Estimated API usage across the pilot was US$0.9724.
 
+**19 of 20 passed after feedback.** Opus recovered on L4 at 3.151 ms, a 13.681× speedup against its retry baseline. Mini again exceeded the one-index limit on L2. The two retries cost an estimated US$0.08943, bringing the combined estimate to US$1.06186. [Inspect retry evidence](data/enterprise-recovery.json).
+
 [Inspect the original results](data/enterprise-live.json) · [Try the two feedback experiments](database-performance-lab/autonomous/README.md#self-correction)
 
 Each model had one attempt per task, with different effort settings and output limits. The pilot records task outcomes for this configuration. Recovery trials remain separate.
