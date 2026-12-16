@@ -62,3 +62,7 @@ jobs:
               a=d['attempts'][-1]
               print('V42_REFERENCE',json.dumps(dict(case=d['workload'],cap=d['max_new_indexes'],baseline=d['baseline']['median_ms'],samples=a['samples_ms'],ms=a['median_ms'],gain=a['speedup'],checks=a['comparisons'],rollback=a['rollback_verified'])))
           PY
+      - name: Exercise recovery with deterministic responses and no API requests
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          python database-performance-lab/autonomous/test_recovery.py

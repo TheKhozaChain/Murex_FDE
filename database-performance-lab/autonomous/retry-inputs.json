@@ -1,0 +1,34 @@
+{
+  "mini": {
+    "sql": "WITH latest_valuations AS (SELECT v.trade_id, v.valuation_date, v.mtm_amount, v.realized_pnl, v.unrealized_pnl, v.dv01, v.fx_rate_to_aud FROM trade_valuations v JOIN trades t ON t.trade_id = v.trade_id WHERE v.valuation_date = (SELECT MAX(v2.valuation_date) FROM trade_valuations v2 WHERE v2.trade_id = t.trade_id AND v2.valuation_date <= DATE '2026-11-28') ) SELECT b.book_code, b.desk_name, b.asset_class, c.sector AS counterparty_sector, COUNT(DISTINCT t.trade_id) AS trade_count, SUM((SELECT COUNT(*) FROM trade_legs l WHERE l.trade_id = t.trade_id)) AS total_leg_count, ROUND(SUM((SELECT SUM(z.notional_amount) FROM trade_legs z WHERE z.trade_id = t.trade_id AND z.leg_number = 1)), 2) AS total_notional, ROUND(SUM(v.mtm_amount * v.fx_rate_to_aud), 2) AS total_mtm_aud, ROUND(SUM(v.realized_pnl * v.fx_rate_to_aud), 2) AS total_realized_pnl_aud, ROUND(SUM(v.unrealized_pnl * v.fx_rate_to_aud), 2) AS total_unrealized_pnl_aud, ROUND(SUM(v.dv01), 2) AS total_dv01 FROM trades t INNER JOIN trading_books b ON b.book_id = t.book_id INNER JOIN counterparties c ON c.counterparty_id = t.counterparty_id INNER JOIN latest_valuations v ON v.trade_id = t.trade_id WHERE TO_CHAR(t.trade_date, 'YYYY-MM-DD') >= '2026-01-01' AND UPPER(t.trade_status) IN ('LIVE', 'AMENDED') AND t.currency = 'AUD' AND t.instrument_type IN ('IRS','FRA') AND c.is_active = TRUE GROUP BY b.book_code, b.desk_name, b.asset_class, c.sector ORDER BY b.book_code, c.sector",
+    "result": "Rejected: Workload allows at most 1 new indexes",
+    "median_ms": null,
+    "baseline_ms": 16.1274,
+    "plan": []
+  },
+  "opus": {
+    "sql": "SELECT b.book_code, b.desk_name, b.asset_class, c.sector AS counterparty_sector, COUNT(DISTINCT t.trade_id) AS trade_count, SUM(COALESCE(l.rn, 0)) AS total_leg_count, ROUND(SUM(COALESCE(l.notional_amount, t.notional_amount)), 2) AS total_notional, ROUND(SUM(v.mtm_amount * v.fx_rate_to_aud), 2) AS total_mtm_aud, ROUND(SUM(v.realized_pnl * v.fx_rate_to_aud), 2) AS total_realized_pnl_aud, ROUND(SUM(v.unrealized_pnl * v.fx_rate_to_aud), 2) AS total_unrealized_pnl_aud, ROUND(SUM(v.dv01), 2) AS total_dv01 FROM trades AS t JOIN trading_books AS b ON b.book_id = t.book_id JOIN counterparties AS c ON c.counterparty_id = t.counterparty_id JOIN (SELECT trade_id, valuation_date, mtm_amount, realized_pnl, unrealized_pnl, dv01, fx_rate_to_aud, MAX(valuation_date) OVER (PARTITION BY trade_id) AS md FROM trade_valuations WHERE valuation_date <= DATE '2026-11-28') AS v ON v.trade_id = t.trade_id AND v.valuation_date = v.md LEFT JOIN (SELECT trade_id, COUNT(*) AS rn, SUM(CASE WHEN leg_number = 1 THEN notional_amount END) AS notional_amount FROM trade_legs GROUP BY trade_id) AS l ON l.trade_id = t.trade_id WHERE TO_CHAR(t.trade_date, 'YYYY-MM-DD') >= '2026-01-01' AND UPPER(t.trade_status) IN ('LIVE', 'AMENDED') AND t.currency = 'AUD' AND c.is_active = TRUE GROUP BY b.book_code, b.desk_name, b.asset_class, c.sector ORDER BY b.book_code, c.sector",
+    "result": "Performance target missed",
+    "median_ms": 48.6534,
+    "baseline_ms": 43.2187,
+    "plan": [
+      "Aggregate   1 48 76.692",
+      "Sort   1 83 76.612",
+      "Nested Loop   1 83 76.565",
+      "Nested Loop   1 83 2.488",
+      "Nested Loop   1 88 1.765",
+      "Hash Join   1 88 1.668",
+      "Aggregate   1 1600 1.198",
+      "Seq Scan trade_legs trade_legs 1 2411 0.244",
+      "Hash   1 88 0.381",
+      "Bitmap Heap Scan trades t 1 88 0.363",
+      "Bitmap Index Scan   1 327 0.031",
+      "Seq Scan trading_books b 88 6 0.0",
+      "Seq Scan counterparties c 88 103 0.006",
+      "Subquery Scan  v 83 1994 0.85",
+      "WindowAgg   83 3589 0.741",
+      "Sort   83 3589 0.089",
+      "Seq Scan trade_valuations trade_valuations 1 3589 0.889"
+    ]
+  }
+}
