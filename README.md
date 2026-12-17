@@ -156,9 +156,12 @@ npm run db:reset
 npm run db:seed
 ```
 
+CI runs the full npm audit, including build tools, and fails on high or critical findings. Two npm overrides cover older transitive dependencies. Drizzle Kit’s loader uses esbuild 0.25.12 and the image rendering stack uses fflate 0.8.4. Recheck both when upgrading their parent packages.
+
 Validate the repository with:
 
 ```bash
+npm audit --include=dev --audit-level=high
 npm run typecheck
 npm run lint
 npm test
